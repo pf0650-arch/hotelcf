@@ -1,0 +1,2131 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>加州旅館 | Hotel California</title>
+<style>
+  :root {
+    --bg-color: #09080b;
+    --panel-bg: #110f14;
+    --accent-rose: #d96b8a;
+    --accent-amber: #c9965b;
+    --blood-tone: #a8323e;
+    --zen-tone: #79b89f;
+    --text-main: #e2dce6;
+    --text-dim: #7d7385;
+    --border-subtle: #26202c;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background-color: var(--bg-color);
+    background-image: radial-gradient(circle at 50% 25%, #18131e 0%, #070609 78%);
+    color: var(--text-main);
+    font-family: "Noto Serif TC", "Songti TC", "Microsoft JhengHei", serif;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 22px;
+    overflow-x: hidden;
+  }
+
+  body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(circle at center, transparent 58%, rgba(0, 0, 0, 0.72) 100%);
+    z-index: 50;
+  }
+
+  body.dread-pulse .container {
+    animation: dreadPulse 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  @keyframes dreadPulse {
+    0% { transform: scale(1); box-shadow: 0 20px 60px rgba(0, 0, 0, 0.75); }
+    30% { transform: scale(0.992); box-shadow: 0 0 48px rgba(168, 50, 62, 0.28); border-color: #4a232b; }
+    100% { transform: scale(1); box-shadow: 0 20px 60px rgba(0, 0, 0, 0.75); }
+  }
+
+  body.subtle-drift .container {
+    animation: subtleDrift 1.6s ease-in-out;
+  }
+
+  @keyframes subtleDrift {
+    0% { opacity: 1; }
+    45% { opacity: 0.78; }
+    100% { opacity: 1; }
+  }
+
+  body.still-hush .container {
+    opacity: 0.42;
+    transition: opacity 3.2s ease;
+  }
+
+  body.still-hush .choices.tempt-fading .choice-btn {
+    opacity: 0.22;
+    border-color: #1d1922;
+    color: #6b6273;
+    transition: opacity 2.8s ease, border-color 2.8s ease, color 2.8s ease;
+  }
+
+  .choices.indulge-pull .choice-btn {
+    animation: indulgeSway 3.4s ease-in-out infinite;
+  }
+
+  @keyframes indulgeSway {
+    0% { transform: translateX(0); }
+    50% { transform: translateX(4px); }
+    100% { transform: translateX(0); }
+  }
+
+  .container {
+    width: 100%;
+    max-width: 820px;
+    background: var(--panel-bg);
+    border: 1px solid var(--border-subtle);
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.75);
+    border-radius: 6px;
+    padding: 34px 36px;
+    position: relative;
+    transition: opacity 0.6s ease;
+  }
+
+  .top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding-bottom: 16px;
+    margin-bottom: 18px;
+    border-bottom: 1px solid #1f1a24;
+    font-size: 0.88rem;
+  }
+
+  .title-badge {
+    color: var(--accent-rose);
+    font-weight: 600;
+    letter-spacing: 3px;
+  }
+
+  .controls {
+    display: flex;
+    gap: 8px;
+  }
+
+  .ctrl-btn {
+    background: transparent;
+    color: var(--text-dim);
+    border: 1px solid #2b2433;
+    padding: 5px 12px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 0.82rem;
+    transition: color 0.25s, border-color 0.25s;
+    font-family: inherit;
+  }
+
+  .ctrl-btn:hover {
+    color: var(--text-main);
+    border-color: #4d4059;
+  }
+
+  .status-bar {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 8px 12px;
+    border-radius: 4px;
+    margin-bottom: 8px;
+    font-size: 0.83rem;
+    color: var(--accent-amber);
+    background: rgba(255, 255, 255, 0.015);
+    border-left: 2px solid var(--accent-amber);
+  }
+
+  .mind-bar {
+    padding: 7px 12px;
+    margin-bottom: 8px;
+    font-size: 0.82rem;
+    color: var(--text-dim);
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .micro-event-strip {
+    min-height: 22px;
+    margin-bottom: 14px;
+    padding: 0 12px;
+    font-size: 0.8rem;
+    color: #9e7b89;
+    font-style: italic;
+    opacity: 0;
+    transition: opacity 0.8s ease;
+  }
+
+  .micro-event-strip.active {
+    opacity: 0.85;
+  }
+
+  .scene-photo-box {
+    display: none;
+    width: 100%;
+    margin-bottom: 22px;
+    border-radius: 6px;
+    overflow: hidden;
+    border: 1px solid #27212e;
+    background: #0c0a0f;
+  }
+
+  .scene-photo-box.has-photo {
+    display: block;
+  }
+
+  .scene-photo-box img {
+    display: block;
+    width: 100%;
+    max-height: 280px;
+    object-fit: cover;
+    filter: contrast(1.05) saturate(0.85);
+  }
+
+  .story-box {
+    min-height: 260px;
+    line-height: 2.08;
+    font-size: 1.04rem;
+    margin-bottom: 24px;
+    letter-spacing: 0.35px;
+    cursor: pointer;
+  }
+
+  .story-line {
+    opacity: 0;
+    transform: translateY(4px);
+    transition: opacity 0.45s ease, transform 0.45s ease;
+    margin-bottom: 15px;
+  }
+
+  .story-line.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .lyric-line {
+    display: block;
+    color: var(--accent-rose);
+    padding-left: 14px;
+    border-left: 2px solid rgba(217, 107, 138, 0.55);
+    font-style: italic;
+  }
+
+  .death-note {
+    display: block;
+    color: #d9828b;
+    background: rgba(168, 50, 62, 0.08);
+    border-left: 2px solid var(--blood-tone);
+    padding: 12px 16px;
+    font-size: 0.96rem;
+    line-height: 1.9;
+  }
+
+  .zen-note {
+    display: block;
+    color: var(--zen-tone);
+    background: rgba(121, 184, 159, 0.07);
+    border-left: 2px solid var(--zen-tone);
+    padding: 12px 16px;
+    font-size: 0.96rem;
+    line-height: 1.9;
+  }
+
+  .subtle-whisper {
+    display: block;
+    margin-top: 8px;
+    font-size: 0.88rem;
+    color: var(--text-dim);
+    font-style: italic;
+  }
+
+  .choices {
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+    opacity: 0;
+    transform: translateY(6px);
+    transition: opacity 0.45s ease, transform 0.45s ease;
+    pointer-events: none;
+  }
+
+  .choices.visible {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+  }
+
+  .choice-btn {
+    background: #16131b;
+    color: var(--text-main);
+    border: 1px solid #2b2433;
+    padding: 14px 18px;
+    text-align: left;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 0.96rem;
+    line-height: 1.55;
+    transition: background 0.22s, border-color 0.22s, transform 0.22s, opacity 0.4s ease;
+    font-family: inherit;
+  }
+
+  .choice-btn:hover {
+    background: #1f1a26;
+    border-color: #4f415e;
+    transform: translateX(3px);
+  }
+
+  .skip-hint {
+    text-align: right;
+    font-size: 0.76rem;
+    color: #544b5c;
+    margin-top: 10px;
+    height: 16px;
+    transition: opacity 0.3s;
+  }
+
+  .modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(5, 4, 7, 0.88);
+    justify-content: center;
+    align-items: center;
+    z-index: 99;
+    padding: 20px;
+  }
+
+  .modal.open { display: flex; }
+
+  .modal-content {
+    background: #131018;
+    border: 1px solid #30283a;
+    padding: 26px;
+    border-radius: 6px;
+    max-width: 600px;
+    width: 100%;
+    max-height: 85vh;
+    overflow-y: auto;
+  }
+
+  .modal-content h3 {
+    color: var(--accent-rose);
+    margin-bottom: 6px;
+    font-weight: normal;
+    letter-spacing: 1px;
+  }
+
+  .modal-summary {
+    font-size: 0.82rem;
+    color: var(--text-dim);
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #211c28;
+  }
+
+  .ending-group-title {
+    font-size: 0.78rem;
+    color: var(--accent-amber);
+    margin: 12px 0 6px;
+    letter-spacing: 1px;
+  }
+
+  .ending-item {
+    padding: 8px 4px;
+    border-bottom: 1px solid #1e1924;
+    font-size: 0.89rem;
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .unlocked { color: var(--zen-tone); white-space: nowrap; }
+  .locked { color: #5b5263; white-space: nowrap; }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="top-bar">
+    <div class="title-badge">HOTEL CALIFORNIA</div>
+    <div class="controls">
+      <button id="audioToggleBtn" class="ctrl-btn" onclick="toggleAmbience()">環境音：開</button>
+      <button class="ctrl-btn" onclick="openEndings()">結局紀錄</button>
+      <button class="ctrl-btn" onclick="resetSave()">清除紀錄</button>
+    </div>
+  </div>
+
+  <div class="status-bar">
+    <span id="stageLabel">荒漠公路</span>
+    <span id="statusSubLabel">午夜之前</span>
+  </div>
+
+  <div class="mind-bar">
+    <span id="mindCue">夜色微涼，走廊深處各有迴響</span>
+    <span id="visitInfo">足跡：尚未踏入</span>
+  </div>
+
+  <div id="microEventStrip" class="micro-event-strip"></div>
+
+  <div id="scenePhotoBox" class="scene-photo-box">
+    <img id="scenePhoto" alt="" onerror="handlePhotoError()">
+  </div>
+
+  <div id="storyBox" class="story-box" onclick="advanceReveal()"></div>
+  <div id="choicesBox" class="choices"></div>
+  <div id="skipHint" class="skip-hint"></div>
+</div>
+
+<div id="endingModal" class="modal">
+  <div class="modal-content">
+    <h3>旅人的退房與解脫紀錄</h3>
+    <div id="endingSummary" class="modal-summary"></div>
+    <div id="endingList"></div>
+    <button class="ctrl-btn" style="margin-top: 18px; width: 100%;" onclick="closeEndings()">關閉視窗</button>
+  </div>
+</div>
+
+<script>
+  const RECORD_KEY = "hotel_california_v24_records";
+  const NIRVANA_WAIT_MS = 10000;
+  const LINE_INTERVAL_MS = 225;
+  const MICRO_EVENT_CHANCE = 0.24;
+
+  const AMBIENT_SCENES = new Set([
+    "intro_3",
+    "hall",
+    "hall_indulge_page",
+    "hall_vip",
+    "hall_vip_talk",
+    "hall_freddie",
+    "hall_freddie_backstage",
+    "bar",
+    "bar_indulge_page",
+    "bar_backroom",
+    "bar_backroom_talk",
+    "bar_backroom_tempt",
+    "bedroom",
+    "bedroom_upper",
+    "bedroom_upper_talk",
+    "bedroom_clinic",
+    "bedroom_clinic_talk",
+    "backyard",
+    "crossroads",
+    "crossroads_probe"
+  ]);
+
+  const ENDING_DEFS = [
+    { key: "mirror_sealed", title: "香檳與鏡面天花板", group: "結局" },
+    { key: "freddie_encore", title: "永不落幕的安可", group: "結局" },
+    { key: "beast_feast", title: "鋼刀刺不死的野獸", group: "結局" },
+    { key: "time_1969", title: "困在 1969 年的永恆派對", group: "結局" },
+    { key: "bath_needle", title: "浴缸與針筒的代價", group: "結局" },
+    { key: "door_shot", title: "門外的槍響", group: "結局" },
+    { key: "cabin_note", title: "小木屋與留給想像朋友的信", group: "結局" },
+    { key: "iv_drip_throne", title: "藥瓶與純白病床", group: "結局" },
+    { key: "crossroads_pact", title: "十字路口的交換", group: "結局" },
+    { key: "false_101", title: "清晨的 101 號公路", group: "偽結局" },
+    { key: "trap_freedom", title: "奪回自由的長廊", group: "執念結局" },
+    { key: "trap_destroy", title: "摧毀飯店的餘燼", group: "執念結局" },
+    { key: "trap_immortal", title: "接受永生的鏡室", group: "執念結局" },
+    { key: "trap_nirvana", title: "尋求超脫的妄念", group: "執念結局" },
+    { key: "true_nirvana", title: "無為破曉", group: "真結局" }
+  ];
+
+  let records = {
+    endings: ENDING_DEFS.reduce((acc, item) => {
+      acc[item.key] = false;
+      return acc;
+    }, {})
+  };
+
+  let runState = createFreshRunState();
+  let currentSceneId = "intro_1";
+  let lineTimers = [];
+  let isRevealing = false;
+  let stillnessTimeout = null;
+  let hushTimeout = null;
+  let releaseOptionTimeout = null;
+  let pausedInThreshold = false;
+  let microStripTimeout = null;
+  let microDriftTimeout = null;
+
+  let sharedAudioCtx = null;
+  let ambienceEnabled = true;
+  let noiseGainNode = null;
+  let noiseFilterNode = null;
+  let droneOscA = null;
+  let droneOscB = null;
+  let droneGainNode = null;
+  let ambienceInitialized = false;
+  let userInteractedOnce = false;
+
+  function createFreshRunState() {
+    return {
+      // 多路徑達成的三重領悟
+      greedSeen: false,
+      angerSeen: false,
+      delusionSeen: false,
+
+      // 輔助線索（可互相補強，不再綁死單一順序）
+      step1_mirrorGap: false,
+      step2_barSpirit: false,
+      step3_johnFameHungry: false,
+      freddieSpoken: false,
+      freddieStance: null, // "listen" | "challenge"
+      johnStance: null,    // "quiet" | "probe"
+      jimStance: null,     // "ride" | "sober"
+      kurtStance: null,    // "quiet" | "dry"
+      michaelStance: null, // "gentle" | "detached"
+      robertStance: null,  // "none" | "curious"
+
+      // 實質互動才會成立的狀態（敷衍走人不算）
+      chainA_kurtCold: false,
+      chainB_michaelClinic: false,
+      chainC_jimBath: false,
+      robertSpoken: false,
+      pastAskCount: 0,
+      visited: {
+        hall: false,
+        bar: false,
+        bedroom: false,
+        backyard: false
+      }
+    };
+  }
+
+  function getAudioContext() {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return null;
+    if (!sharedAudioCtx) {
+      sharedAudioCtx = new AudioCtx();
+    }
+    if (sharedAudioCtx.state === "suspended") {
+      sharedAudioCtx.resume().catch(() => {});
+    }
+    return sharedAudioCtx;
+  }
+
+  function setupContinuousAmbience(ctx) {
+    if (ambienceInitialized || !ctx) return;
+
+    const bufferSize = ctx.sampleRate * 2;
+    const noiseBuffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+    const data = noiseBuffer.getChannelData(0);
+    for (let i = 0; i < bufferSize; i++) {
+      data[i] = Math.random() * 2 - 1;
+    }
+
+    const noiseSource = ctx.createBufferSource();
+    noiseSource.buffer = noiseBuffer;
+    noiseSource.loop = true;
+
+    noiseFilterNode = ctx.createBiquadFilter();
+    noiseFilterNode.type = "bandpass";
+    noiseFilterNode.frequency.value = 320;
+    noiseFilterNode.Q.value = 0.9;
+
+    noiseGainNode = ctx.createGain();
+    noiseGainNode.gain.value = 0.0001;
+
+    noiseSource.connect(noiseFilterNode);
+    noiseFilterNode.connect(noiseGainNode);
+    noiseGainNode.connect(ctx.destination);
+    noiseSource.start();
+
+    droneOscA = ctx.createOscillator();
+    droneOscB = ctx.createOscillator();
+    droneOscA.type = "sine";
+    droneOscB.type = "triangle";
+    droneOscA.frequency.value = 55;
+    droneOscB.frequency.value = 82.4;
+
+    const droneFilter = ctx.createBiquadFilter();
+    droneFilter.type = "lowpass";
+    droneFilter.frequency.value = 180;
+
+    droneGainNode = ctx.createGain();
+    droneGainNode.gain.value = 0.0001;
+
+    droneOscA.connect(droneFilter);
+    droneOscB.connect(droneFilter);
+    droneFilter.connect(droneGainNode);
+    droneGainNode.connect(ctx.destination);
+    droneOscA.start();
+    droneOscB.start();
+
+    ambienceInitialized = true;
+  }
+
+  function updateRoomAmbience(sceneId) {
+    if (!ambienceEnabled) {
+      if (noiseGainNode && sharedAudioCtx) {
+        noiseGainNode.gain.setTargetAtTime(0.0001, sharedAudioCtx.currentTime, 0.25);
+      }
+      if (droneGainNode && sharedAudioCtx) {
+        droneGainNode.gain.setTargetAtTime(0.0001, sharedAudioCtx.currentTime, 0.25);
+      }
+      return;
+    }
+
+    const ctx = getAudioContext();
+    if (!ctx) return;
+    setupContinuousAmbience(ctx);
+
+    const now = ctx.currentTime;
+    let windFreq = 280;
+    let windQ = 1.1;
+    let windVol = 0.018;
+    let freqA = 55;
+    let freqB = 82.4;
+    let droneVol = 0.014;
+
+    if (sceneId === "intro_1" || sceneId === "backyard" || sceneId === "crossroads" || sceneId === "crossroads_probe") {
+      windFreq = 420;
+      windQ = 0.75;
+      windVol = 0.032;
+      freqA = 49;
+      freqB = 73.4;
+      droneVol = 0.01;
+    } else if (sceneId.startsWith("hall")) {
+      windFreq = 240;
+      windQ = 1.4;
+      windVol = 0.014;
+      freqA = 65.4;
+      freqB = 98;
+      droneVol = 0.02;
+    } else if (sceneId.startsWith("bar")) {
+      windFreq = 190;
+      windQ = 1.8;
+      windVol = 0.016;
+      freqA = 55;
+      freqB = 65.4;
+      droneVol = 0.024;
+    } else if (sceneId.startsWith("bedroom")) {
+      windFreq = 310;
+      windQ = 2.2;
+      windVol = 0.015;
+      freqA = 46.2;
+      freqB = 69.3;
+      droneVol = 0.019;
+    } else if (sceneId === "end_true_nirvana") {
+      windFreq = 640;
+      windQ = 0.6;
+      windVol = 0.016;
+      freqA = 110;
+      freqB = 164.8;
+      droneVol = 0.012;
+    }
+
+    noiseFilterNode.frequency.setTargetAtTime(windFreq, now, 0.4);
+    noiseFilterNode.Q.setTargetAtTime(windQ, now, 0.4);
+    noiseGainNode.gain.setTargetAtTime(windVol, now, 0.4);
+    droneOscA.frequency.setTargetAtTime(freqA, now, 0.4);
+    droneOscB.frequency.setTargetAtTime(freqB, now, 0.4);
+    droneGainNode.gain.setTargetAtTime(droneVol, now, 0.4);
+  }
+
+  function unlockAmbienceOnFirstGesture() {
+    if (userInteractedOnce) return;
+    userInteractedOnce = true;
+    const ctx = getAudioContext();
+    if (ctx) {
+      setupContinuousAmbience(ctx);
+      updateRoomAmbience(currentSceneId);
+    }
+  }
+
+  function toggleAmbience() {
+    userInteractedOnce = true;
+    ambienceEnabled = !ambienceEnabled;
+    const btn = document.getElementById("audioToggleBtn");
+    if (btn) {
+      btn.textContent = ambienceEnabled ? "環境音：開" : "環境音：關";
+    }
+    updateRoomAmbience(currentSceneId);
+  }
+
+  function playSubtleResonance(isHeavy = false) {
+    if (!ambienceEnabled) return;
+    try {
+      const ctx = getAudioContext();
+      if (!ctx) return;
+      setupContinuousAmbience(ctx);
+      const now = ctx.currentTime;
+      const baseFreq = isHeavy ? 82.4 : 146.8;
+      [baseFreq, baseFreq * 1.5].forEach((freq, i) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, now);
+        const vol = (isHeavy ? 0.055 : 0.028) / (i + 1);
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(vol, now + 0.06);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + (isHeavy ? 1.7 : 1.25));
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + (isHeavy ? 1.75 : 1.3));
+      });
+    } catch (e) {}
+  }
+
+  function handlePhotoError() {
+    const box = document.getElementById("scenePhotoBox");
+    if (box) box.classList.remove("has-photo");
+  }
+
+  function applyScenePhoto(scene) {
+    const box = document.getElementById("scenePhotoBox");
+    const img = document.getElementById("scenePhoto");
+    if (!box || !img) return;
+
+    if (scene && scene.img) {
+      box.classList.add("has-photo");
+      img.alt = scene.stage || "";
+      img.src = scene.img;
+    } else {
+      box.classList.remove("has-photo");
+      img.removeAttribute("src");
+    }
+  }
+
+  function clearLineTimers() {
+    lineTimers.forEach(t => clearTimeout(t));
+    lineTimers = [];
+    isRevealing = false;
+  }
+
+  function clearStillnessTimers() {
+    if (stillnessTimeout) {
+      clearTimeout(stillnessTimeout);
+      stillnessTimeout = null;
+    }
+    if (hushTimeout) {
+      clearTimeout(hushTimeout);
+      hushTimeout = null;
+    }
+    if (releaseOptionTimeout) {
+      clearTimeout(releaseOptionTimeout);
+      releaseOptionTimeout = null;
+    }
+    document.body.classList.remove("still-hush");
+    const choicesBox = document.getElementById("choicesBox");
+    if (choicesBox) {
+      choicesBox.classList.remove("tempt-fading");
+    }
+  }
+
+  function clearIndulgeVisual() {
+    const choicesBox = document.getElementById("choicesBox");
+    if (choicesBox) {
+      choicesBox.classList.remove("indulge-pull");
+    }
+  }
+
+  function clearMicroEvents() {
+    if (microStripTimeout) {
+      clearTimeout(microStripTimeout);
+      microStripTimeout = null;
+    }
+    if (microDriftTimeout) {
+      clearTimeout(microDriftTimeout);
+      microDriftTimeout = null;
+    }
+    document.body.classList.remove("subtle-drift");
+    const strip = document.getElementById("microEventStrip");
+    if (strip) {
+      strip.classList.remove("active");
+      strip.textContent = "";
+    }
+  }
+
+  function showMicroWhisper(msg) {
+    const strip = document.getElementById("microEventStrip");
+    if (!strip) return;
+    strip.textContent = msg;
+    strip.classList.add("active");
+    microStripTimeout = setTimeout(() => {
+      strip.classList.remove("active");
+    }, 3600);
+  }
+
+  function maybeTriggerMicroEvent(sceneId) {
+    if (!AMBIENT_SCENES.has(sceneId)) return;
+    if (Math.random() > MICRO_EVENT_CHANCE) return;
+
+    const roll = Math.floor(Math.random() * 3);
+    if (roll === 0) {
+      playSubtleResonance(false);
+      showMicroWhisper("遠方傳來一聲低沉的教堂鐘響，隨即散進無邊夜色。");
+    } else if (roll === 1) {
+      document.body.classList.remove("subtle-drift");
+      void document.body.offsetWidth;
+      document.body.classList.add("subtle-drift");
+      microDriftTimeout = setTimeout(() => {
+        document.body.classList.remove("subtle-drift");
+      }, 1600);
+      showMicroWhisper("走廊的燈影輕輕晃了一下，像一陣沒有重量的風穿過。");
+    } else {
+      showMicroWhisper("空氣裡掠過一絲涼意，彷彿連這座建築本身都記不得你是誰。");
+    }
+  }
+
+  function loadRecords() {
+    const raw = localStorage.getItem(RECORD_KEY);
+    if (raw) {
+      try {
+        const parsed = JSON.parse(raw);
+        records = {
+          endings: { ...records.endings, ...(parsed.endings || {}) }
+        };
+      } catch (e) {}
+    }
+  }
+
+  function writeRecords() {
+    localStorage.setItem(RECORD_KEY, JSON.stringify(records));
+  }
+
+  function resetSave() {
+    if (confirm("確定要清除所有結局紀錄嗎？")) {
+      pausedInThreshold = false;
+      clearLineTimers();
+      clearStillnessTimers();
+      clearIndulgeVisual();
+      clearMicroEvents();
+      localStorage.removeItem(RECORD_KEY);
+      records = {
+        endings: ENDING_DEFS.reduce((acc, item) => {
+          acc[item.key] = false;
+          return acc;
+        }, {})
+      };
+      runState = createFreshRunState();
+      renderScene("intro_1");
+    }
+  }
+
+  function triggerDreadEffect() {
+    document.body.classList.remove("dread-pulse");
+    void document.body.offsetWidth;
+    document.body.classList.add("dread-pulse");
+    playSubtleResonance(true);
+  }
+
+  function recordEnding(key, heavyDread = false) {
+    records.endings[key] = true;
+    writeRecords();
+    if (heavyDread) triggerDreadEffect();
+  }
+
+  function checkTripleAngerCompletion() {
+    const subCount = (runState.chainA_kurtCold ? 1 : 0) +
+                     (runState.chainB_michaelClinic ? 1 : 0) +
+                     (runState.chainC_jimBath ? 1 : 0);
+    if (subCount >= 2) {
+      runState.angerSeen = true;
+    }
+  }
+
+  function handleClinicEnter() {
+    if (runState.chainA_kurtCold && runState.michaelStance === "gentle") {
+      runState.chainB_michaelClinic = true;
+      checkTripleAngerCompletion();
+    }
+  }
+
+  function getMindCueText() {
+    const count = (runState.greedSeen ? 1 : 0) +
+                  (runState.angerSeen ? 1 : 0) +
+                  (runState.delusionSeen ? 1 : 0);
+    if (count === 0) return "夜色微涼，走廊各處各有迴響";
+    if (count === 1) return "一道線索已然接通，其餘角落仍在等待";
+    if (count === 2) return "喧囂漸遠，門鎖與鏡面不再難解";
+    return "長廊盡頭的陰影正靜靜敞開";
+  }
+
+  function updateMindUI() {
+    document.getElementById("mindCue").textContent = getMindCueText();
+    const places = [];
+    if (runState.visited.hall) places.push("宴會廳");
+    if (runState.visited.bar) places.push("酒吧");
+    if (runState.visited.bedroom) places.push("臥室");
+    if (runState.visited.backyard) places.push("後院");
+    document.getElementById("visitInfo").textContent =
+      "足跡：" + (places.length ? places.join(" → ") : "尚未踏入");
+  }
+
+  function canReachThreshold() {
+    return runState.greedSeen && runState.angerSeen && runState.delusionSeen;
+  }
+
+  const scenes = {
+    intro_1: {
+      stage: "荒漠公路 // 夜風",
+      subLabel: "午夜之前",
+      img: "images/highway.jpg",
+      onEnter: () => {
+        runState = createFreshRunState();
+      },
+      text: `深夜的荒漠公路像一條沒有起點也沒有終點的黑色河流，車頭燈在柏油路面上切出兩道孤單的白光，兩側只有吞沒一切聲響的砂礫與枯灌木。
+你搖下車窗，乾冷的夜風立刻灌進領口，吹亂了頭髮，也帶來一股說不上來的溫熱氣息——像是乾燥的鼠尾草、陳年木頭，還有某種在夜裡悄悄發酵、甜得近乎空洞的香氣。
+你已經記不清自己究竟開了幾個小時，也記不清原本要去哪裡；方向盤在掌心微微震動，肩頸麻木得像不屬於自己。
+眼皮越來越沉，前方的車道線開始重疊、拉長，視線邊緣泛起一圈模糊的暈影。
+就在意識快要滑入一片空白的瞬間，地平線盡頭忽然亮起了一抹微光。
+那光點在無邊無際的漆黑裡顯得格外溫柔，像是一座專門為迷途者點亮的燈塔；你的腳不自覺地鬆開油門，任由車身滑向路肩。`,
+      choices: () => [
+        { text: "走向微光", next: "intro_2" }
+      ]
+    },
+
+    intro_2: {
+      stage: "旅館門前 // 鐘聲與燭光",
+      subLabel: "門檻之外",
+      img: "images/gate.jpg",
+      text: `越往前走，那點微光便在夜色中輪廓分明起來。
+荒漠中央竟矗立著一座西班牙殖民風格的宏偉建築，白牆在月光下泛著象牙般的冷光，門楣上懸著一塊暗紅與琥珀色交織的霓虹招牌——「HOTEL CALIFORNIA」。
+夜風突然靜了一瞬，遠處不知何處傳來低沉而悠長的教堂鐘聲，一聲、兩聲，在空曠的荒野裡蕩開，卻沒有半點回音。
+厚重的雕花木門前站著一名女子，她穿著一襲剪裁復古的長裙，手裡舉著一盞搖曳的黃銅燭台。
+燭火映亮她半邊臉龐，她的微笑既親切又帶著幾分令人難以抗拒的慵懶，彷彿早已在這裡等了你很久——又彷彿無論今晚走進來的是誰，她都會擺出同一副微笑。
+你剛想開口問路，腦海深處卻像是被針刺了一下，一個冷靜得近乎陌生的聲音在心底低語：
+<span class="lyric-line">「這可能是天堂，也可能是地獄。」</span>
+女子沒有催促，只是微微側身，為你推開了那扇門。`,
+      choices: () => [
+        { text: "跨進大門", next: "intro_3" }
+      ]
+    },
+
+    intro_3: {
+      stage: "旅館大廳 // 內部",
+      subLabel: "大廳岔路",
+      img: "images/lobby.jpg",
+      text: () => {
+        if (canReachThreshold()) {
+          return `大廳裡的霓虹、香檳氣泡與低笑聲依然在空氣裡緩慢流轉，像一卷重複播放卻無人觀看的老電影。
+你走過了那些彼此牽連的房間與走廊深處，鏡面、酒杯、門鎖與殘局都在心裡連成了線索，熱鬧底下原來什麼也沒有。
+長廊最深處的陰影裡，傳來了規律而沉穩的皮鞋聲。
+夜班經理正站在那道光影交界處，靜靜等著你走過去。`;
+        }
+        return `沉重的木門在身後無聲地闔上，荒漠裡乾冷的夜風與引擎餘溫瞬間被徹底隔絕，連一點外界的聲息都沒留下。
+迎面撲來的是一股濃烈到幾乎令人窒息的氣息——高級香水、冰鎮烈酒、燃燒的迷幻煙草，還有人群體溫交織出的躁動。
+整座挑高大廳金碧輝煌，天花板鑲滿了切割成菱形的鏡子，把無數張模糊的臉孔折射得支離破碎；舞池裡有人為了記憶而舞，有人為了遺忘而舞，卻沒有人說得清自己究竟想記住什麼、又想忘掉什麼。
+大廳四周通往幾個去處：宴會廳、酒吧、臥室，以及一扇通往旅館後院的偏門。`;
+      },
+      choices: () => {
+        const opts = [
+          { text: "前往宴會廳", next: "hall" },
+          { text: "前往酒吧", next: "bar" },
+          { text: "前往臥室", next: "bedroom" },
+          { text: "前往後院", next: "backyard" }
+        ];
+
+        if (canReachThreshold()) {
+          opts.push({
+            text: "走向長廊盡頭",
+            next: "final_threshold"
+          });
+        }
+
+        return opts;
+      }
+    },
+
+    // ====== 宴會廳（支援多路徑破貪：鏡中無酒＋泡沫線索，或 Freddie 舞台落幕） ======
+    hall: {
+      stage: "宴會廳 // 香檳與鏡面",
+      subLabel: "紅毯與倒影",
+      img: "images/ballroom.jpg",
+      onEnter: () => { runState.visited.hall = true; },
+      text: () => {
+        if (runState.greedSeen) {
+          return `你再次走進宴會廳。
+天花板上的菱形鏡面依然折射著璀璨光影，香檳塔依舊在冰桶裡冒著細密冷氣，但那些舉杯朝你微笑的賓客，此刻看起來卻像是一群被定格在相框裡的蠟像，連眼珠都不曾轉動。
+他們依然在跳著那支永無止境的舞——有人為了記憶而舞，有人為了遺忘而舞，整座大廳熱鬧得像一座沒有靈魂的空殼。
+你站在紅毯邊緣，心裡再也沒有半點想走進聚光燈下的躁動。`;
+        }
+        if (runState.step1_mirrorGap && (runState.step2_barSpirit || runState.step3_johnFameHungry)) {
+          return `你帶著看清的線索重新踏回宴會廳的紅毯。
+侍者依舊端著那隻冰鎮的水晶杯走上前，聲音溫柔得像催眠曲：「先生，您的位置已經留好了，所有人都在等您舉杯。」
+女伴的手指再次輕輕搭上你的手腕，四周響起整齊得令人發毛的掌聲，沒有一張臉真正看著你的眼睛。
+但這一次你很清楚：鏡子照不出杯中液體，這場萬人簇擁從頭到尾都是一場空。`;
+        }
+        if (runState.step1_mirrorGap) {
+          return `宴會廳裡的樂聲絲毫沒有停歇的跡象，像一台關不掉的留聲機。
+侍者依然端著冰鎮粉紅香檳站在幾步外對你微笑，而天花板那面巨大的鏡子裡，他的掌心依舊空空如也。`;
+        }
+        return `你剛跨進宴會廳的雙開門，一束暖金色的聚光燈便精準地打在你頭頂，把你在荒漠公路上積累了一整夜的疲憊與孤單照得無所遁形。
+「歡迎回來，我們等您很久了。」穿著燕尾服的侍者無聲滑到身側，托盤上放著一杯冰鎮得恰到好處的粉紅香檳，杯壁凝著細密的水珠。
+兩名衣香鬢影的女伴笑盈盈地靠了過來，溫熱的呼吸拂過耳畔：「外面的公路又冷又黑，何必一個人趕路？在這裡，每個人都認識你、每個人都為你鼓掌。」
+舞池裡的人群隨即爆出雷鳴般的歡呼，一雙雙眼睛熱切地盯著你，彷彿只要你點頭，就能立刻加冕為這座不夜城的國王——儘管沒有一個人叫得出你的名字。
+就在指尖快要碰到杯腳的瞬間，你無意間抬起頭——天花板上鑲滿了巨大的鏡子。
+鏡面裡清晰映出了吊燈、映出了女伴的紅唇、映出了你微微發熱的臉龐，卻唯獨沒有映出那隻正遞到你面前的粉紅香檳杯。`;
+      },
+      choices: () => {
+        if (runState.greedSeen) {
+          return [
+            { text: "走進宴會廳側室", next: "hall_vip" },
+            { text: "走向舞池深處", next: "hall_freddie" },
+            { text: "回到大廳", next: "intro_3" }
+          ];
+        }
+        if (runState.step1_mirrorGap && (runState.step2_barSpirit || runState.step3_johnFameHungry)) {
+          return [
+            { text: "推開香檳杯", next: "hall_quad_complete" },
+            { text: "接過酒杯陷入歡愉", next: "hall_indulge_page", linger: true },
+            { text: "走向舞池深處", next: "hall_freddie" },
+            { text: "回到大廳", next: "intro_3" }
+          ];
+        }
+        const opts = [
+          { text: "接過香檳與女伴貼近", next: "hall_indulge_page", linger: true }
+        ];
+        if (!runState.step1_mirrorGap) {
+          opts.push({
+            text: "收回手，盯著鏡面裡空著的掌心",
+            next: "hall_step1"
+          });
+        }
+        opts.push({ text: "走進宴會廳側室", next: "hall_vip" });
+        opts.push({ text: "走向舞池深處", next: "hall_freddie" });
+        opts.push({ text: "回到大廳", next: "intro_3" });
+        return opts;
+      }
+    },
+
+    hall_indulge_page: {
+      stage: "宴會廳 // 粉紅泡沫與體溫",
+      subLabel: "流連忘返",
+      img: "images/ballroom.jpg",
+      text: `冰涼的粉紅香檳滑過喉嚨，細碎的氣泡在舌尖炸開，帶著甜美的果香與微醺的麻意；連日趕路的痠痛彷彿在一口之間被溫柔地按下了靜音鍵，連同你原本緊抓不放的念頭一起變得輕飄飄的。
+一旁的女伴順勢靠進你的懷裡，絲緞長裙擦過膝蓋，甜膩的香水與溫熱體溫緊緊包圍著你，低聲笑著說：「再喝一杯吧，外面什麼都沒有，只有這裡才記得你有多好。」
+四周的掌聲與笑語像暖流一樣漫過腳踝，你甚至開始覺得，既然外面的世界原本就一片荒蕪，留在這個燈火通明的懷抱裡又有什麼不好？
+只是杯子見底時，喉頭卻沒有半點被潤濕的感覺，天花板的菱形鏡面正把這一切折疊成無數個重複的畫面，鏡中那張笑得陶醉的臉，看起來空蕩蕩的。`,
+      choices: () => [
+        { text: "沉溺在酒香與笑語中不再回頭", next: "end_mirror_sealed", scare: true },
+        { text: "趁著酒意未深，從這份溫柔裡抽身", next: "hall_step1" }
+      ]
+    },
+
+    hall_step1: {
+      stage: "宴會廳 // 鏡面破綻",
+      subLabel: "映照之外",
+      onEnter: () => { runState.step1_mirrorGap = true; },
+      text: `你把伸出去的手縮了回來。
+侍者臉上的笑容僵硬了半拍，女伴挽著你手臂的力道也悄然加重了一分：「怎麼不喝呢？冰塊都快化了。」
+你沒有回答，目光始終鎖在天花板的鏡面上——鏡子裡的你正空著雙手站在人群中央，周圍那些看似舉杯碰盞的賓客，在鏡中全都在對著空氣做著乾杯的動作。
+天花板的鏡子照得出人影，卻照不出那杯粉紅香檳。`,
+      choices: () => [{ text: "回到大廳", next: "intro_3" }]
+    },
+
+    hall_quad_complete: {
+      stage: "宴會廳 // 鏡花散盡",
+      subLabel: "杯中無物",
+      onEnter: () => { runState.greedSeen = true; },
+      text: `你看著侍者手裡那杯晶瑩剔透卻在鏡中不存在的粉紅香檳，輕輕把酒杯推了回去。
+「這杯酒根本解不了渴，」你淡淡地說，「鏡子裡連一滴酒都照不出來。」
+侍者愣了一下，托盤上的水晶杯悄然化作一縷白煙散去，連一滴水漬都沒有留在銀盤上。
+四周震耳欲聾的歡呼聲像是被突然拔掉了插頭，舞池裡的男女依然機械地搖晃著身體，卻再也沒有一個人轉頭看你，彷彿你從來沒有來過這裡。`,
+      choices: () => [{ text: "回到大廳", next: "intro_3" }]
+    },
+
+    // ====== Freddie 支線：態度選擇產生實質分流 ======
+    hall_freddie: {
+      stage: "宴會廳舞池 // 皇冠與餘音",
+      subLabel: "聚光燈下",
+      img: "images/stage.jpg",
+      onEnter: () => { runState.freddieSpoken = true; },
+      text: () => {
+        if (runState.freddieStance === "challenge") {
+          return `Freddie 剛才被你一句「台下的歡呼聽起來很空」噎得眯起了眼。他沒有再邀請你上台，反而收起麥克風架退到燈光邊緣，靠著音箱微微喘氣，眼神帶點不服氣與防備。`;
+        }
+        if (runState.freddieStance === "listen") {
+          return `Freddie 記得你肯安靜聽他唱完，仰頭朝天花板鏡面張開雙臂，把高音拉到極致後才側身看向你，眼神裡多了一分把你當成同類的邀約。`;
+        }
+        return `舞池中央的燈光比外圍更亮、更燙，像一顆即將耗盡燃料的恆星，把每一粒浮塵都照得金光閃閃。
+Freddie 就站在光束正中央，穿著一身貼身的白色無袖背心與白色長褲，手臂肌肉緊繃，濃密的八字鬍下揚起一抹驕傲弧度；他單手握著半截卸去底座的麥克風架，見你走近，眯起眼打量了一下：
+「怎麼，你也想上來分一杯掌聲？還是只是站在台下看笑話？」`;
+      },
+      choices: () => {
+        if (!runState.freddieStance) {
+          return [
+            { text: "安靜站在台下，說你想聽他唱完", next: "hall_freddie_listen" },
+            { text: "直言台下的歡呼聽起來很空", next: "hall_freddie_challenge" },
+            { text: "退回宴會廳", next: "hall" }
+          ];
+        }
+        if (runState.freddieStance === "challenge") {
+          return [
+            { text: "走到燈光邊緣看 Freddie 喘息", next: "hall_freddie_backstage" },
+            { text: "退回宴會廳", next: "hall" }
+          ];
+        }
+        return [
+          { text: "接過麥克風與 Freddie 唱完最後一場安可", next: "end_freddie_encore", scare: true },
+          { text: "走到燈光邊緣看 Freddie 喘息", next: "hall_freddie_backstage" },
+          { text: "退回宴會廳", next: "hall" }
+        ];
+      }
+    },
+
+    hall_freddie_listen: {
+      stage: "宴會廳舞池 // 舞台上的孤傲",
+      subLabel: "唱到最後一刻",
+      img: "images/stage.jpg",
+      onEnter: () => { runState.freddieStance = "listen"; },
+      text: () => {
+        const robertEcho = runState.robertSpoken
+          ? `\n想起後院外十字路口那句關於「代價總會算回來」的話，你看著眼前這場拼命燃燒的華麗，心裡多了一分冷靜。`
+          : "";
+        return `Freddie 哼了一聲笑意：「總算有個肯站在這裡聽完的。」他仰頭朝天花板鏡面舉起半截麥克風架，高音清亮得幾乎震碎酒杯，「只要燈還亮著，我就會唱到最後一個音——哪怕幕布落下的那一刻，連呼吸都變得沉重！」${robertEcho}`;
+      },
+      choices: () => [
+        { text: "接過麥克風與 Freddie 唱完最後一場安可", next: "end_freddie_encore", scare: true },
+        { text: "走到燈光邊緣看 Freddie 喘息", next: "hall_freddie_backstage" },
+        { text: "退回宴會廳", next: "hall" }
+      ]
+    },
+
+    hall_freddie_challenge: {
+      stage: "宴會廳舞池 // 刺破光束的話",
+      subLabel: "不留餘地的對視",
+      img: "images/stage.jpg",
+      onEnter: () => { runState.freddieStance = "challenge"; },
+      text: `Freddie 盯著你看了兩秒，原本揚起的嘴角收了起來，把麥克風架往地毯上一頓：「空又怎麼樣？只要燈還亮著，總比在黑暗裡一句聲音都沒有強。」
+他沒有再邀你上台，反而轉身退向燈光邊緣，肩膀微微塌了下來。`,
+      choices: () => [
+        { text: "走到燈光邊緣看 Freddie 喘息", next: "hall_freddie_backstage" },
+        { text: "退回宴會廳", next: "hall" }
+      ]
+    },
+
+    hall_freddie_backstage: {
+      stage: "宴會廳邊緣 // 燈光熄滅後的氣息",
+      subLabel: "驕傲與枯竭",
+      text: () => {
+        if (runState.freddieStance === "challenge") {
+          return `離開正中央那圈灼熱的光束，你看見 Freddie 扶著音箱邊緣大口喘氣，消瘦得近乎嶙峋的鎖骨在白背心下起伏，汗水順著八字鬍滑落。
+因為你剛才那句冷言，他沒有再招呼你上台，只背對著你低聲說：「舞台一暗下來，所有人都會變成普通人，連剛才喊得最大聲的人都記不得你唱過什麼。你說得沒錯，這光確實是空的——可它是我唯一剩下的東西。」`;
+        }
+        return `離開正中央那圈灼熱的光束，你看見 Freddie 扶著音箱邊緣大口喘氣，消瘦得近乎嶙峋的鎖骨在白背心下起伏，汗水順著八字鬍滑落。
+方才那副無所不能的帝王氣勢退去了一半，眼底浮現出連濃妝都蓋不住的枯竭與空茫；他抬起下巴，語氣帶點苦笑卻不肯示弱：「舞台一暗下來，所有人都會變成普通人，可只要我還站得起來，我就不會讓他們看到我撐不住的樣子。」`;
+      },
+      choices: () => {
+        if (runState.freddieStance === "challenge") {
+          return [
+            { text: "不再追問，看清舞台繁華落盡後轉身離開", next: "hall_freddie_insight" },
+            { text: "退回宴會廳", next: "hall" }
+          ];
+        }
+        return [
+          { text: "陪 Freddie 唱完最後一場安可", next: "end_freddie_encore", scare: true },
+          { text: "安靜地與他道別，退回宴會廳", next: "hall" }
+        ];
+      }
+    },
+
+    hall_freddie_insight: {
+      stage: "宴會廳邊緣 // 幕落之後",
+      subLabel: "掌聲止息",
+      onEnter: () => { runState.greedSeen = true; },
+      text: `你沒有再走進那道灼人的聚光燈裡。
+遠處的掌聲依舊整齊而空洞，你看著 Freddie 獨自扶著音箱的背影，明白再耀眼的皇冠也填不滿人心底的空洞，心裡那股渴望被仰望的燥熱平息了下來。`,
+      choices: () => [{ text: "回到大廳", next: "intro_3" }]
+    },
+
+    end_freddie_encore: {
+      stage: "結局 // 永不落幕的安可",
+      subLabel: "散場之後",
+      onEnter: () => { recordEnding("freddie_encore", true); },
+      text: `你走進聚光燈中央，高舉起手中的麥克風，迎著全場狂熱的歡呼唱出了最高音。
+掌聲與喝采在耳邊炸響，但當燈光驟然暗下、觀眾席化作一片漆黑時，你才發現台下早就空無一人，連 Freddie 也已退入夜色深處。
+你被留在了永不結束的安可聲裡，對著空蕩蕩的黑暗一遍又一遍地唱著同一首沒有終點的歌。
+【達成結局：永不落幕的安可】`,
+      choices: () => [{ text: "回到荒漠公路", next: "intro_1" }]
+    },
+
+    // ====== John 支線 ======
+    hall_vip: {
+      stage: "宴會廳側室 // 白色鋼琴前",
+      subLabel: "純白琴室",
+      img: "images/piano_room.jpg",
+      text: () => {
+        if (runState.johnStance === "probe") {
+          return `John 聽你問起為什麼躲在這裡，手指在琴鍵上停了很久，語氣裡帶著防備被戳破後的無奈：「躲？我只是不想再當誰眼裡的答案了。」`;
+        }
+        if (runState.johnStance === "quiet") {
+          return `John 因為你沒有急著打擾他而放下了戒心，靠在琴凳上看著窗外漆黑的荒漠，慢條斯理地說起外面的喧囂。`;
+        }
+        return `推開厚重的隔音側門，宴會廳的喧囂瞬間被切斷了大半。
+這是一間純白、空曠得近乎冷清的房間，落地窗外只有漆黑得不見底的荒漠夜色，窗玻璃上清晰映出室內蒼白的燈影。
+房間中央擺著一架雪白的三角鋼琴。John 正坐在琴凳上，中分的及肩長髮垂落在素淨白襯衫兩側，鼻樑上架著一副細框圓眼鏡；他聽見你的腳步聲，手指在琴鍵上頓了一下，沒有立刻回頭，戒備地問道：
+「門沒鎖好嗎？外面那群人派你來的，還是你自己走錯了路？」`;
+      },
+      choices: () => {
+        if (!runState.johnStance) {
+          return [
+            { text: "放輕腳步，說你只是想坐一會兒", next: "hall_vip_quiet" },
+            { text: "直接問他為什麼躲在這間白房間裡", next: "hall_vip_probe" },
+            { text: "退回宴會廳", next: "hall" }
+          ];
+        }
+        return [
+          { text: "坐到鋼琴旁聽 John 繼續說", next: "hall_vip_talk" },
+          { text: "退回宴會廳", next: "hall" }
+        ];
+      }
+    },
+
+    hall_vip_quiet: {
+      stage: "宴會廳側室 // 琴鍵低語",
+      subLabel: "鬆懈的防線",
+      img: "images/piano_room.jpg",
+      onEnter: () => { runState.johnStance = "quiet"; },
+      text: () => {
+        const barHint = runState.step2_barSpirit
+          ? `\n酒吧酒保說香檳只是泡沫，而眼前這個被名聲困在純白房間裡的男人，讓你想起那些拼命想從別人身上抓到什麼的人。`
+          : "";
+        return `John 鬆開按在琴鍵上的手指，轉過身看著你：「至少你沒有一進來就要我簽名或唱什麼口號。」
+他讓最後一個和弦在空氣裡慢慢消散，輕聲說道：「外面那些人把自己的希望、憤怒、寂寞全塞進別人的名字裡，要你永遠不能軟弱——最後連你自己都分不清，鏡子裡那個人到底是誰。」${barHint}`;
+      },
+      choices: () => [
+        { text: "坐到鋼琴旁聽 John 繼續說", next: "hall_vip_talk" },
+        { text: "退回宴會廳", next: "hall" }
+      ]
+    },
+
+    hall_vip_probe: {
+      stage: "宴會廳側室 // 防備與疲憊",
+      subLabel: "神壇之外",
+      img: "images/piano_room.jpg",
+      onEnter: () => { runState.johnStance = "probe"; },
+      text: `John 眉頭微皺，轉過身看著你，細框圓眼鏡後的眼神帶著疲憊與冷靜：「躲？你以為待在聚光燈下就不算躲嗎？」
+他指了指一牆之隔的宴會廳：「人群只是需要一個夠亮的符號，好讓自己忘記生活有多空虛；一旦你想走下神壇當回普通人，他們就會覺得遭到了背叛。」`,
+      choices: () => [
+        { text: "留在房裡聽後續", next: "hall_vip_knock" },
+        { text: "起身退回宴會廳", next: "hall" }
+      ]
+    },
+
+    hall_vip_talk: {
+      stage: "宴會廳側室 // 神壇的重量",
+      subLabel: "防備與疲憊",
+      text: `你在鋼琴旁的椅子上坐下。純白的房間安靜得能聽見彼此的呼吸聲，與一牆之隔的宴會廳彷彿身處兩個不同的世界。
+John 停下雙手轉過身，細框圓眼鏡後的雙眼清澈卻寫滿倦意，嘴角帶著一抹自嘲：「名譽這東西，一開始像件替你擋風的暖和大衣，穿久了才發現，縫線裡全是別人的期待，重得連脫都脫不下來——而脫掉之後，裡面其實什麼也沒有。」`,
+      choices: () => [
+        { text: "留在房裡聽後續", next: "hall_vip_knock" },
+        { text: "起身退回宴會廳", next: "hall" }
+      ]
+    },
+
+    hall_vip_knock: {
+      stage: "宴會廳側室 // 門外的敲門聲",
+      subLabel: "玄關之外",
+      text: `你們之間的沉默還沒持續幾秒，玄關處突然傳來一陣極有禮貌、卻透著一股詭異執拗的敲門聲——「叩、叩、叩。」
+那敲門聲不急不緩，每一下都敲在同一個節拍上，像鐘擺一樣令人心頭發緊。
+緊接著，門板後方響起一個壓低、乾澀卻緊繃到微微發抖的男聲：
+「打擾了……請問你在裡面嗎？我從很遠的地方趕來，我買了你所有的唱片、背下了你寫的每一句詞……我只是想當面看看你，請你在這本簽名簿上寫下你的名字，就一下下就好……」
+John 眉頭深鎖，原本搭在琴鍵上的手指微微收緊，整個人顯得疲憊又無力；門外的敲門聲再次響起，這一次重了幾分，門把甚至輕微地轉動了一下。`,
+      choices: () => [
+        { text: "替 John 打開玄關的門", next: "end_door_shot", scare: true },
+        { text: "按住門把不開門", next: "hall_vip_step3" },
+        { text: "退回宴會廳", next: "hall" }
+      ]
+    },
+
+    hall_vip_step3: {
+      stage: "宴會廳側室 // 未開的門",
+      subLabel: "沉默退去",
+      onEnter: () => {
+        runState.delusionSeen = true;
+        runState.step3_johnFameHungry = true;
+      },
+      text: `你站在原地，按住想伸向門把的手，沒有替任何人拉開這道防線。
+門外的敲門聲在寂靜中持續了將近一分鐘，門縫下投進一道僵硬的人影。
+見裡面始終沒有回應，門外傳來一陣含糊不清、帶著失望與偏執的呢喃，隨後拖沓的腳步聲才終於沿著走廊慢慢遠去，像從未出現過一樣。
+John 長舒一口氣，摘下眼鏡揉了揉酸澀的鼻樑，對你露出一抹苦笑：「謝謝你沒有開門。外面那些人想從我身上抓走一個名字，就像外面舞池裡的人想從香檳杯裡喝出永恆一樣——握緊了，手心裡還是空的。」`,
+      choices: () => [{ text: "回到宴會廳", next: "hall" }]
+    },
+
+    end_mirror_sealed: {
+      stage: "結局 // 鏡面天花板的笑臉",
+      subLabel: "封入鏡中",
+      onEnter: () => { recordEnding("mirror_sealed", true); },
+      text: `你接過水晶杯，對著天花板的鏡面露出得意的微笑。
+就在唇角揚起的瞬間，鏡子裡的倒影忽然先你一步開口笑了出來：「又一個自願留下來的。」
+你的喉嚨卻像被灌了鉛一樣發不出半點聲音，一股刺骨的冰涼從指尖迅速蔓延到臉頰。
+視野猛地上下翻轉——你俯視著下方依舊喧鬧的舞池，發現自己已經被永遠封進了天花板的鏡面裡，成了無數張笑臉之中，再也無法眨眼、再也無法退場的一張。
+【達成結局：香檳與鏡面天花板】`,
+      choices: () => [{ text: "回到荒漠公路", next: "intro_1" }]
+    },
+
+    end_door_shot: {
+      stage: "結局 // 門外的槍響",
+      subLabel: "代價落定",
+      onEnter: () => { recordEnding("door_shot", true); },
+      text: `你覺得對方只是個過度熱情的樂迷，便起身走到玄關，握住門把拉開了房門。
+門外站著一名穿著風衣、眼神空洞得像一潭死水的男人，手裡死死攥著簽名簿。
+他甚至沒有看清開門的人究竟是不是他崇拜的偶像，便從口袋裡拔出左輪手槍扣下扳機——「砰！砰！砰！」
+火光炸開，劇痛瞬間貫穿胸口。你倒在冰冷的地板上，聽見門外的人站在原地喃喃自語著關於名譽與不朽的囈語，槍響過後，走廊很快又恢復了死一般的安靜。
+【達成結局：替人開門的槍響】`,
+      choices: () => [{ text: "回到荒漠公路", next: "intro_1" }]
+    },
+
+    bar: {
+      stage: "酒吧 // 1969 的時空裂縫",
+      subLabel: "空杯與低語",
+      img: "images/bar.jpg",
+      onEnter: () => { runState.visited.bar = true; },
+      text: () => {
+        const echo = runState.pastAskCount > 0
+          ? `\n<span class="death-note">吧檯冰桶裡的碎冰已經停止了融化，老樂手手裡的舊吉他泛出一串走音的嗡鳴，牆上掛鐘的秒針正一格一格往回倒跳。</span>`
+          : "";
+        return `酒吧藏在暗紅色的絨布簾後方，光線壓得很低，空氣裡浮著陳年橡木桶與冷掉的菸灰味。
+與宴會廳的喧囂不同，這裡安靜得能聽見冰塊在玻璃杯裡裂開的細響，像是時間正在無聲地剝落。
+吧檯後方站著一位穿著陳舊黑背心的酒保，正用一塊白布慢條斯理地擦拭著同一隻高腳杯，動作重複得像一具上了發條的木偶；旁邊的高腳椅上，則蜷坐著一位頭髮花白、卻固執地穿著六十年代流蘇皮衣的老樂手，正對著空杯子喃喃自語。
+你走上前，試圖點一杯能讓人真正清醒過來的烈酒（Spirit）。酒保連眼皮都沒抬，聲音像生鏽的門軸般冷硬：
+<span class="lyric-line">「粉紅香檳隨時都有，只要你付得起代價；但自從 1969 年之後，我們這裡就再也沒有供應過那種『烈酒（Spirit）』了。」</span>
+他頓了頓，抬起那雙沒有半點溫度的眼睛盯著你：「來到加州旅館的人，要麼是來買醉的，要麼是來找回自己早就弄丟的魂——可大多數人連自己丟了什麼都記不得。」
+吧檯後方還有一道半掩的木門，門縫裡飄出濃烈的波本威士忌酒氣與迷幻煙霧。${echo}`;
+      },
+      choices: () => {
+        const opts = [];
+        if (runState.step1_mirrorGap && !runState.step2_barSpirit) {
+          opts.push({
+            text: "追問鏡中無酒的原因",
+            next: "bar_step2"
+          });
+        }
+        opts.push({
+          text: "先在吧檯喝杯酒暖身",
+          next: "bar_indulge_page",
+          linger: true
+        });
+        opts.push({
+          text: "追問 1969 年的過去",
+          next: "bar_ask_1969"
+        });
+        opts.push({
+          text: "不再追問過去",
+          next: "bar_let_go_time"
+        });
+        opts.push({ text: "推開酒吧後門", next: "bar_backroom" });
+        opts.push({ text: "回到大廳", next: "intro_3" });
+        return opts;
+      }
+    },
+
+    bar_indulge_page: {
+      stage: "酒吧 // 暗紅燈影與微醺",
+      subLabel: "鬆弛與忘卻",
+      img: "images/bar.jpg",
+      text: `酒保沒有多話，推過來一杯泛著琥珀色光澤的烈酒，冰球在杯壁輕輕撞出清脆聲響。
+第一口下肚，辛辣感順著胸口散開，原本緊繃的神經像是被溫熱的毛巾敷過一般鬆了下來；吧檯邊偶爾湊過來的笑語與低沉吉他聲，讓時間顯得慢而綿長，連窗外那條荒漠公路、連你為何開車來到這裡的原因，都像是一件與你無關的往事。
+你坐在昏暗的燈光裡，確實有一會兒不想去想出口、不想去想規則，只想就這樣待在微醺與空白的交界處。
+可杯底的冰球越融越小，老樂手手裡的空杯子始終沒有被添滿，掛鐘的滴答聲在寂靜裡顯得格外空洞。`,
+      choices: () => [
+        { text: "推開酒吧後門走進煙霧裡", next: "bar_backroom" },
+        { text: "回到吧檯前", next: "bar" }
+      ]
+    },
+
+    bar_step2: {
+      stage: "酒吧 // 1969 的空杯",
+      subLabel: "泡沫之謎",
+      onEnter: () => { runState.step2_barSpirit = true; },
+      text: `酒保擦拭酒杯的手終於停了半秒。他審視著你的臉，嘴角扯出一絲極淡、近乎譏誚的冷笑：
+「總算有個眼睛還沒被霓虹燈烤瞎的客人了。英文裡的 Spirit，既指烈酒，也指『靈魂與清醒的意志』——1969 年那場大夢醒來之後，這座旅館就再也釀不出那種東西了。」
+他敲了敲空無一物的吧檯桌面：「鏡子只照得見真實存在的東西。宴會廳裡那些人喝得酩酊大醉、笑得前仰後合的粉紅香檳，從頭到尾都是他們自己幻想出來的泡沫——連醉意都是空的。」`,
+      choices: () => [{ text: "回到酒吧吧檯前", next: "bar" }]
+    },
+
+    bar_ask_1969: {
+      stage: "酒吧 // 時間線坍縮",
+      subLabel: "倒轉的指針",
+      onEnter: () => { runState.pastAskCount += 1; },
+      text: () => {
+        if (runState.pastAskCount >= 2) {
+          return `你死死抓著「1969 年的輝煌」不放，非要他們把那個傳說中的黃金年代說個明白。
+穿著流蘇皮衣的老樂手忽然咧開嘴笑了，露出一口森白的牙齒：「既然你這麼想回去，那就別走了。」
+吧檯後方那座老式掛鐘的指針瘋狂倒轉，發出刺耳的齒輪摩擦聲，隨後「喀」地一聲死死卡在午夜十二點。
+四周的迷幻搖滾樂聲瞬間放大十倍，五顏六色的光影將你徹底吞沒。派對在這一秒永遠不會散場，而你的時間線徹底坍縮，再也走不出 1969 年的夜晚。
+【達成結局：困在 1969 年的永恆派對】`;
+        }
+        return `穿著流蘇皮衣的老樂手緩緩轉過頭，渾濁的眼睛裡閃過一絲詭異的光，聲音沙啞得像砂紙磨過琴弦：
+「年輕人，這座旅館最毒的規矩，就是不准客人拿『過去的幻影』當飯吃。人一旦開始懷念從來沒真正擁有過的黃金年代，腳步就會陷進泥巴裡。」
+酒保冷笑一聲，用白布重重罩住酒杯：「你還想聽多少當年的榮光？再追問下去，時間可不會幫你留退路。」`;
+      },
+      choices: () => {
+        if (runState.pastAskCount >= 2) {
+          recordEnding("time_1969", true);
+          return [{ text: "回到荒漠公路", next: "intro_1" }];
+        }
+        return [
+          { text: "繼續追問 1969 年", next: "bar" },
+          { text: "停下追問", next: "bar_let_go_time" }
+        ];
+      }
+    },
+
+    bar_let_go_time: {
+      stage: "酒吧 // 放過過去",
+      subLabel: "指針靜止",
+      onEnter: () => { runState.delusionSeen = true; },
+      text: `你深吸一口氣，沒有再追問 1969 年的傳說，也不再指望從酒保或老樂手嘴裡挖出什麼「回到過去的秘訣」。
+掛鐘倒轉的滴答聲戛然而止，時間的裂縫在眼前慢慢合攏。
+酒保微微頷首，重新低下頭擦拭酒杯，不再催促你回答任何問題。`,
+      choices: () => [{ text: "回到酒吧吧檯前", next: "bar" }]
+    },
+
+    // ====== Jim 支線 ======
+    bar_backroom: {
+      stage: "酒吧後室 // 低吟與酒氣",
+      subLabel: "煙霧暗室",
+      img: "images/backroom.jpg",
+      text: () => {
+        if (runState.jimStance === "sober") {
+          return `Jim 看著你沒有急著灌酒，眼神稍微沉靜下來，指尖夾著快燃盡的菸，靠在桌邊沒再逼你舉杯。`;
+        }
+        if (runState.jimStance === "ride") {
+          return `Jim 對你的爽快笑了笑，把酒杯推過來，語氣裡帶著一股把夜色與感官一起燒掉的狂熱。`;
+        }
+        return `推開酒吧後門，一股濃烈的波本威士忌酒氣混雜著辛辣的迷幻煙霧撲面而來，瞬間蓋過了外頭的橡木味。
+Jim 斜靠在低矮的木桌邊，一頭狂放不羈的深棕色捲髮散落在肩頭，貼身皮褲沾著淡淡菸灰，深色襯衫敞開著領口。他聽見門響，夾著菸冷冷盯著你問：
+「你進來是想找樂子，還是想當個安靜的旁觀者？門關上了就別嫌煙味嗆。」`;
+      },
+      choices: () => {
+        if (!runState.jimStance) {
+          return [
+            { text: "坐下來與 Jim 一起喝酒聊夜色", next: "bar_backroom_ride" },
+            { text: "保持清醒，只聽 Jim 唸詩不碰酒", next: "bar_backroom_sober" },
+            { text: "退回酒吧", next: "bar" }
+          ];
+        }
+        if (runState.jimStance === "sober") {
+          return [
+            { text: "等天色微亮再推開浴室門", next: "bar_backroom_morning" },
+            { text: "退回酒吧", next: "bar" }
+          ];
+        }
+        return [
+          { text: "繼續喝到深夜", next: "bar_backroom_tempt", linger: true },
+          { text: "退回酒吧", next: "bar" }
+        ];
+      }
+    },
+
+    bar_backroom_ride: {
+      stage: "酒吧後室 // 深夜暢談",
+      subLabel: "狂熱與迷醉",
+      img: "images/backroom.jpg",
+      onEnter: () => { runState.jimStance = "ride"; },
+      text: `你們並肩坐在厚重的地毯上，一杯接一杯地喝著辛辣滾燙的威士忌。酒液順著喉嚨燒進胃裡，煙霧讓四周的輪廓變得柔和而迷離。
+Jim 語氣熾熱地說：「人類平時活得太清醒、太膽小了，總想著計算退路。只有當你把身體與靈魂全丟進火裡燒的時候，你才會真正感覺到自己活著！」
+可在他笑聲停歇的空檔裡，煙霧緩緩散開，房間裡安靜得只剩下燭芯劈啪作響。`,
+      choices: () => [
+        { text: "繼續喝到深夜", next: "bar_backroom_tempt", linger: true },
+        { text: "退回酒吧", next: "bar" }
+      ]
+    },
+
+    bar_backroom_sober: {
+      stage: "酒吧後室 // 冷眼旁觀",
+      subLabel: "煙霧漸散",
+      img: "images/backroom.jpg",
+      onEnter: () => { runState.jimStance = "sober"; },
+      text: `你沒有端起桌上的酒杯，只是坐在地毯邊緣聽 Jim 低吟著關於荒漠、蜥蜴與黑夜的詩句。
+夜漸漸深了，Jim 說話的語速開始變得混亂，搖搖晃晃走進浴室帶上了門，房裡只剩煙灰缸裡的餘溫。`,
+      choices: () => [
+        { text: "走到天亮後推開浴室門", next: "bar_backroom_morning" },
+        { text: "退回酒吧", next: "bar" }
+      ]
+    },
+
+    bar_backroom_tempt: {
+      stage: "酒吧後室 // 失控的邊界",
+      subLabel: "冷水聲響",
+      text: `夜越來越深，牆角的煙灰缸已經堆滿了菸蒂。酒精與迷幻煙霧在房間裡積得濃稠得幾乎化不開，Jim 朗誦詩句的語速開始變得混亂、含糊，額頭滲出一層細密的冷汗，原本銳利的眼神也漸漸失焦。
+Jim 搖搖晃晃地撐著桌沿站起身，領口被汗水浸濕，嘴裡含糊不清地喃喃唸著：「太吵了……那些掌聲還在腦袋裡嗡嗡響……水裡比較安靜，冷水裡什麼聲音都沒有……」
+說完，Jim 跌跌撞撞地走進房間一側的浴室，反手帶上了門，連門栓都沒扣緊。矮桌上還留著半瓶沒喝完的琥珀色烈酒，在暗紅燈光下泛著光澤。`,
+      choices: () => [
+        { text: "喝光桌上剩下的烈酒", next: "end_bath_needle", scare: true },
+        { text: "停下酒杯等到天亮", next: "bar_backroom_morning" }
+      ]
+    },
+
+    bar_backroom_morning: {
+      stage: "酒吧後室 // 隔日的浴缸",
+      subLabel: "清晨水滴",
+      onEnter: () => {
+        runState.chainC_jimBath = true;
+        checkTripleAngerCompletion();
+      },
+      text: `漫長的一夜過去，清晨慘白的光線從窗簾縫隙透了進來，照亮空氣裡尚未散盡的浮塵。浴室裡整夜沒有再傳出半點水聲，安靜得令人發慌。
+你走過去推開沒有上鎖的浴室門。Jim 靜靜躺在盛滿冷水的浴缸裡，頭微微側向一邊，臉色蒼白得像大理石雕像，胸口再也沒有起伏。瓷磚地面上，赫然掉著一支已經施打過的玻璃針筒。
+<span class="death-note">昨夜還熱烈談論自由、燃燒與詩句的身影，此刻只剩水龍頭偶爾滴落的一聲輕響——狂熱與寂靜之間，原來連一秒鐘的距離都沒有。</span>`,
+      choices: () => [{ text: "退回酒吧", next: "bar" }]
+    },
+
+    end_bath_needle: {
+      stage: "結局 // 浴缸與針筒的代價",
+      subLabel: "寒意蔓延",
+      onEnter: () => { recordEnding("bath_needle", true); },
+      text: `你仰頭喝光了桌上最後半瓶烈酒，辛辣的液體與濃重的迷幻煙霧瞬間吞沒了理智，你倒在沙發上沉沉睡去。
+隔日清晨，你在刺骨的寒意中驚醒——浴室門敞開著，Jim 靜靜躺在浴缸裡，早已氣絕多時，旁邊掉著一支施打過的針筒。
+你低頭看著自己手臂上多出的細小針孔，血液彷彿在血管裡結了冰，四肢沉重得再也無法動彈。
+【達成結局：浴缸與針筒的代價】`,
+      choices: () => [{ text: "回到荒漠公路", next: "intro_1" }]
+    },
+
+    // ====== 臥室（支援不靠暴力的觀察路徑破嗔） ======
+    bedroom: {
+      stage: "臥室與大門 // 盛宴與出口",
+      subLabel: "鋼刀與門鎖",
+      img: "images/bedroom.jpg",
+      onEnter: () => { runState.visited.bedroom = true; },
+      text: `沿著大廳深處的猩紅地毯往前走，盡頭是一片開闊卻陰冷的門廳與主臥室套間。通往外界的厚重雙開橡木大門緊緊閉合，門縫裡連一絲荒漠的夜風都沒有滲進來。
+一名穿著筆挺深色制服、肩章擦得發亮的夜班警衛正站在大門正前方，雙手背在身後，像一尊沒有呼吸的蠟像。聽見你的腳步聲，他連頭也沒有偏一下，聲音平直得像在宣讀一條早已寫進建築地基的鐵律：
+<span class="lyric-line">「放鬆點，我們只管接收客人。你可以隨時結帳退房，但你永遠無法離開。」</span>
+他身側的主臥室對開門大敞著，裡面正進行著一場令人胃部翻攪的「集體晚宴」。長長的紅木餐桌旁擠滿了雙眼赤紅、面容扭曲的賓客，他們不再像大廳裡那樣優雅微笑，而是瘋狂揮舞著閃亮的鋼製刀叉，嘶吼著刺向房間中央一頭龐大、不斷蠕動的黑影「野獸」——然而無論鋼刀怎麼劈砍、捅刺，刀鋒穿過黑影時都只發出劈進濃霧般的悶響，連一滴血都沒有濺出來。
+臥室陰暗的角落裡，有一道通往地下音箱室的潮濕鐵梯；另一側則連著一扇嵌著銀邊、門縫裡滲出冷冽消毒水氣味的鏡廳側門。`,
+      choices: () => [
+        { text: "抓起鋼刀衝向野獸與警衛", next: "end_beast_feast", scare: true },
+        { text: "站在桌旁冷眼看著鋼刀穿過黑影", next: "bedroom_watch_beast" },
+        { text: "推開大門衝向公路", next: "end_false_101" },
+        { text: "走下角落的鐵梯", next: "bedroom_upper" },
+        { text: "推開嵌著銀邊的側門", next: "bedroom_clinic" },
+        { text: "回到大廳", next: "intro_3" }
+      ]
+    },
+
+    bedroom_watch_beast: {
+      stage: "臥室 // 刺不穿的黑影",
+      subLabel: "怒火無效",
+      img: "images/bedroom.jpg",
+      onEnter: () => {
+        runState.angerSeen = true;
+      },
+      text: `你沒有伸手去拿餐桌上的鋼刀。
+看著那些雙眼赤紅的人一遍又一遍把刀鋒捅進空氣，你忽然明白那頭野獸根本不是血肉之軀——人們越是揮刀砍殺，黑影就越是膨脹。不肯平息的怒氣與對抗，本身就是餵養它的飼料。`,
+      choices: () => [{ text: "退回臥室門廳", next: "bedroom" }]
+    },
+
+    // ====== Kurt 支線：冷落後仍可挽回，且真正交流才賦予冷氣狀態 ======
+    bedroom_upper: {
+      stage: "臥室下方音箱室 // 失真噪音與虛無",
+      subLabel: "低壓音箱",
+      img: "images/basement.jpg",
+      text: () => {
+        if (runState.kurtStance === "dry") {
+          return `Kurt 低頭轉著腳邊那支白色打火機，音箱裡只剩低沉的電流嗡鳴。他沒有趕你，但也沒有主動開口。`;
+        }
+        if (runState.kurtStance === "quiet") {
+          return `Kurt 因為你沒有急著附和也懶得說教，從帽簷底下抬起藍眼睛看了你一眼，繼續說起他對台上與台下的厭倦。`;
+        }
+        return `順著冰冷潮濕的鐵梯往下走，樓上的喧囂與刀叉碰撞聲被厚重的水泥牆隔成一陣悶響。
+Kurt 坐在堆滿破舊音箱的角落裡，寬大起毛球的破舊橫條紋毛衣與褪色毛線帽下是一張蒼白臉龐，懷裡抱著左手反彈電吉他。他先是故意用撥片刮出一陣刺耳雜音，冷冷問道：
+「你下來幹嘛？替上面那群假笑的木偶傳話，還是想聽我陪你抱怨？」`;
+      },
+      choices: () => {
+        if (!runState.kurtStance) {
+          return [
+            { text: "說你只是想避開樓上的吵鬧", next: "bedroom_upper_quiet" },
+            { text: "說你只是隨便走下來看看", next: "bedroom_upper_dry" },
+            { text: "回到臥室區域", next: "bedroom" }
+          ];
+        }
+        if (runState.kurtStance === "dry") {
+          return [
+            { text: "靠著音箱坐下，安靜陪他待一會兒", next: "bedroom_upper_quiet" },
+            { text: "回到臥室區域", next: "bedroom" }
+          ];
+        }
+        return [
+          { text: "聽 Kurt 聊起後面的事", next: "bedroom_upper_talk" },
+          { text: "回到臥室區域", next: "bedroom" }
+        ];
+      }
+    },
+
+    bedroom_upper_quiet: {
+      stage: "臥室下方音箱室 // 雜音稍歇",
+      subLabel: "冷冽對視",
+      img: "images/basement.jpg",
+      onEnter: () => {
+        runState.kurtStance = "quiet";
+        runState.chainA_kurtCold = true;
+        checkTripleAngerCompletion();
+      },
+      text: `Kurt 停下撥弦，從帽簷底下抬起那雙憂鬱卻銳利的藍眼睛盯著你：「算你還有點耳根清淨的本事。上面那群人演得那麼賣力，好像只要掌聲不停，他們就不會發現自己裡面早就空了一樣。」
+地下室陰冷的空氣慢慢滲進衣領，把你身上從舞池沾來的燥熱洗得一乾二淨。`,
+      choices: () => [
+        { text: "聽 Kurt 聊起後面的事", next: "bedroom_upper_talk" },
+        { text: "回到臥室區域", next: "bedroom" }
+      ]
+    },
+
+    bedroom_upper_dry: {
+      stage: "臥室下方音箱室 // 敷衍之後",
+      subLabel: "冷漠疏離",
+      img: "images/basement.jpg",
+      onEnter: () => { runState.kurtStance = "dry"; },
+      text: `Kurt 連眼皮都沒再抬一下：「隨便看看就走吧，這裡沒什麼好留戀的。」他把吉他往腿上一橫，沒有再多說半個字。`,
+      choices: () => [
+        { text: "不再敷衍，靠著音箱安靜坐下", next: "bedroom_upper_quiet" },
+        { text: "回到臥室區域", next: "bedroom" }
+      ]
+    },
+
+    bedroom_upper_talk: {
+      stage: "臥室下方音箱室 // 盡頭的小木屋",
+      subLabel: "白色打火機",
+      text: `Kurt 語氣低沉地說：「最讓人反胃的不是他們很虛偽，而是連我自己站在舞台上的時候，有那麼一瞬間居然也差點信了那些歡呼。到頭來，台下的人不知道自己在拍手什麼，台上的人也不知道自己在唱什麼。」
+他拿起腳邊那支白色打火機，在指尖轉了一圈，火苗「啪」地竄起又熄滅，隨後指了指音箱後方一扇半掩著、透出慘白冷光的暗門——門後是一間安靜得沒有半點聲響的溫室小木屋：「進去吧，那裡沒有聚光燈，沒有人會再要求你微笑，也沒有任何聲音會再吵你。」`,
+      choices: () => [
+        { text: "走進溫室小木屋", next: "end_cabin_note", scare: true },
+        { text: "停步不跨入小木屋", next: "bedroom_upper_awakened" }
+      ]
+    },
+
+    bedroom_upper_awakened: {
+      stage: "臥室下方音箱室 // 雜音止息",
+      subLabel: "冷卻的血氣",
+      onEnter: () => {
+        runState.chainA_kurtCold = true;
+        checkTripleAngerCompletion();
+      },
+      text: `你的腳步停在溫室小木屋的門檻前，沒有跨進去。
+「如果因為討厭這場戲，就把自己也燒成灰，」你回頭看著 Kurt 輕聲說，「那不就等於承認了這座旅館真的能逼死你嗎？」
+Kurt 愣了一下，隨即低頭發出一聲短促而無奈的笑，沒有再說話，只是重新抱緊了那把左手吉他，音箱發出一陣低沉的電流嗡鳴。
+你轉身沿著鐵梯走回樓上——地下室的冷氣留在身上，原本浮躁的血氣安靜了下來。`,
+      choices: () => [{ text: "回到臥室區域", next: "bedroom" }]
+    },
+
+    end_cabin_note: {
+      stage: "結局 // 留給想像朋友的信",
+      subLabel: "玻璃夜露",
+      onEnter: () => { recordEnding("cabin_note", true); },
+      text: `你推開溫室小木屋的門，在徹底的虛無與自我厭惡中閉上了眼睛，將所有的疲憊與憤怒交給了最後一聲巨響。
+硝煙散盡後，玻璃頂棚上凝結的夜露一滴一滴落下。
+隔天人們在散落的吉他弦與白色打火機旁，只找到一張寫給「想像朋友」的告別信——上面寫著「與其苟延殘喘，不如縱情燃燒」，卻再也沒有人能走出來了。
+【達成結局：小木屋與留給想像朋友的信】`,
+      choices: () => [{ text: "回到荒漠公路", next: "intro_1" }]
+    },
+
+    // ====== Michael 支線：冷落後仍可挽回，不會永久踢出 ======
+    bedroom_clinic: {
+      stage: "鏡廳側室 // 永恆青春的代價",
+      subLabel: "無瑕鏡面",
+      img: "images/clinic.jpg",
+      onEnter: () => { handleClinicEnter(); },
+      text: () => {
+        if (!runState.chainA_kurtCold) {
+          return `你走到臥室另一側那扇嵌著銀邊的側門前，伸手握住門把往下壓——門鎖紋絲不動，從裡面反鎖得死死的。
+門縫裡飄出濃重得令人發暈的消毒水與高級古龍水氣味。片刻後，門板後方傳來一陣極度警戒、虛弱得幾乎隨時會斷氣的男聲：
+「走開……別靠近這裡。我聞得到你身上那些從宴會廳與走廊沾來的躁熱氣息，你們全都想看我出醜、想看我變老……我不想讓任何人看到我現在這副樣子！」`;
+        }
+        if (runState.michaelStance === "detached") {
+          return `Michael 把寬沿禮帽壓得很低，戴著銀色亮片手套的手指輕輕點著桌面上的藥瓶，沒有主動搭話，但也沒有把你推出門外。`;
+        }
+        if (runState.michaelStance === "gentle") {
+          return `Michael 透過鏡面看了你一眼，緊繃的肩膀稍微放低，聲音輕柔得像在自言自語：「……反正這間屋子裡，到頭來也只有我自己。」`;
+        }
+        return `地下音箱室那股冷冽孤寂的氣息還留在你的衣領上。當你再次站到鏡廳側門前時，門鎖竟發出一聲輕微的「喀嗒」，自動開了一道縫。
+推門進去，裡面是一間四面牆壁全鑲滿無瑕全身鏡的私人診療室，病床、點滴架與處方藥瓶排得整齊得發冷。Michael 身材纖瘦、臉色蒼白得像瓷器，寬沿禮帽低垂遮住眉眼，右手戴著銀色亮片手套，透過鏡面警覺地盯著你：
+「你怎麼進來的？別碰那些藥水，也別盯著我看。」`;
+      },
+      choices: () => {
+        if (!runState.chainA_kurtCold) {
+          return [{ text: "退回臥室區域", next: "bedroom" }];
+        }
+        if (!runState.michaelStance) {
+          return [
+            { text: "放慢腳步，表示你不會碰任何東西", next: "bedroom_clinic_gentle" },
+            { text: "冷淡地說你只是看看就走", next: "bedroom_clinic_detached" },
+            { text: "退回臥室區域", next: "bedroom" }
+          ];
+        }
+        if (runState.michaelStance === "detached") {
+          return [
+            { text: "放低姿態，說你願意聽他說話", next: "bedroom_clinic_gentle" },
+            { text: "退回臥室區域", next: "bedroom" }
+          ];
+        }
+        return [
+          { text: "走向鏡前聽 Michael 說話", next: "bedroom_clinic_talk" },
+          { text: "接過白色藥丸與點滴", next: "end_iv_drip_throne", scare: true },
+          { text: "退回臥室區域", next: "bedroom" }
+        ];
+      }
+    },
+
+    bedroom_clinic_gentle: {
+      stage: "鏡廳側室 // 鏡面凝視",
+      subLabel: "防備微鬆",
+      img: "images/clinic.jpg",
+      onEnter: () => {
+        runState.michaelStance = "gentle";
+        handleClinicEnter();
+      },
+      text: `你停在原地，雙手垂在身側沒有往前逼近。
+Michael 透過鏡面看了你一會兒，緊繃的肩膀才微微鬆開一點，低聲說：「……算了，反正這間屋子裡，到頭來也只有我自己。」`,
+      choices: () => [
+        { text: "走向鏡前聽 Michael 說話", next: "bedroom_clinic_talk" },
+        { text: "接過白色藥丸與點滴", next: "end_iv_drip_throne", scare: true },
+        { text: "退回臥室區域", next: "bedroom" }
+      ]
+    },
+
+    bedroom_clinic_detached: {
+      stage: "鏡廳側室 // 各自沉默",
+      subLabel: "防備未解",
+      img: "images/clinic.jpg",
+      onEnter: () => { runState.michaelStance = "detached"; },
+      text: `Michael 聽了你的話，沒有再回頭，只是把寬沿禮帽壓得更低：「那你就走吧，這裡不需要多一個看客。」`,
+      choices: () => [
+        { text: "放慢腳步，表示你沒有惡意", next: "bedroom_clinic_gentle" },
+        { text: "退回臥室區域", next: "bedroom" }
+      ]
+    },
+
+    bedroom_clinic_talk: {
+      stage: "鏡廳側室 // 鏡中的身影",
+      subLabel: "恐懼與鬆動",
+      text: `聽見你的腳步聲，Michael 沒有轉身，只是透過鏡面看著你，嗓音輕柔得像個怕黑的孩子：「只要走下那個舞台，聚光燈一熄滅，我就會開始變老、會變得不完美、會被所有人遺忘……那比死還要可怕。你看這些藥水與點滴，它們能把時間鎖在門外，讓我永遠停在最輝煌、最不會腐朽的那一秒。」
+你走到病床邊，看著點滴管裡一滴一滴落下的透明液體，又看了看四周無數面鏡子裡同時映出的身影：「樓下有個抱著吉他的年輕人，恨透了舞台上虛偽的掌聲；而你卻為了留住那片掌聲，把自己關進這間連空氣都消毒過的牢籠裡。你們一個想逃開，一個想死守，其實都被同一件事困住了。」
+Michael 渾身微微一震，戴著單隻亮片手套的手停在半空許久，鏡面裡那張緊繃的臉終於浮現出一絲苦笑：「是啊……到頭來，誰都沒有真正離開過，鏡子裡也只有我自己。」`,
+      choices: () => [{ text: "回到臥室區域", next: "bedroom" }]
+    },
+
+    end_iv_drip_throne: {
+      stage: "結局 // 藥瓶與純白病床",
+      subLabel: "靜止時光",
+      onEnter: () => { recordEnding("iv_drip_throne", true); },
+      text: `你點了點頭，從床頭櫃抓起一把能讓人永遠不老、永遠站在巔峰的白色藥丸吞了下去，隨即躺上純白病床，任由冰涼的點滴沿著針頭流進靜脈。
+藥效發作得極快，鏡子裡的你果然不再出現一絲皺紋，皮膚泛著大理石般完美無瑕的光澤，榮耀與青春被徹底凍結在這一秒——代價是你的心臟也跟著停跳在這張純白病床上。
+四周無數面鏡子同時映出你安詳卻冰冷的臉龐，你永遠留在了神壇中央，成了一具沒有呼吸的華麗標本。
+【達成結局：藥瓶與純白病床】`,
+      choices: () => [{ text: "回到荒漠公路", next: "intro_1" }]
+    },
+
+    end_beast_feast: {
+      stage: "結局 // 鋼刀刺不死的野獸",
+      subLabel: "刀刃無效",
+      onEnter: () => { recordEnding("beast_feast", true); },
+      text: `你不信這座旅館真的無懈可擊，一把抄起長桌上的鋼刀，怒吼著衝向那頭龐大的野獸與門口的警衛。
+然而鋼刀砍在野獸身上，卻像劈進一團濃稠的黑霧，連一絲痕跡都留不下。你越是憤怒、越是執著於用暴力殺出一條血路，周圍賓客投來的赤紅目光就越是貪婪而飢餓。
+最終，力氣耗盡的你踉蹌倒在紅木長桌旁，刀叉與瓷盤的碰撞聲從四面八方圍了上來——你成了這場集體晚宴餐桌上的另一道菜。
+【達成結局：鋼刀刺不死的野獸】`,
+      choices: () => [{ text: "回到荒漠公路", next: "intro_1" }]
+    },
+
+    end_false_101: {
+      stage: "偽結局 // 清晨的 101 號公路",
+      subLabel: "前奏重響",
+      onEnter: () => { recordEnding("false_101", false); },
+      text: `你趁著眾人混亂，一口氣撞開厚重的橡木大門、衝進荒漠微涼的晨霧裡，拉開車門發動引擎，踩死油門沿著清晨的 101 號公路一路狂飆。
+後視鏡裡那座華麗的旅館越縮越小，直到徹底消失在沙丘後方。你長舒一口氣，以為自己終於憑著機警逃出了這場噩夢。
+然而開著開著，天色卻在不知不覺間再次暗了下來，夕陽在海平線盡頭沉沒。你伸手打開車載收音機想聽點新聞，音響裡卻緩緩流瀉出那段再熟悉不過、帶著慵懶宿命感的雙吉他前奏——前方地平線盡頭，又亮起了一抹微光。
+你根本沒有離開，只是開進了下一輪迴的起點。
+【達成偽結局：清晨的 101 號公路】`,
+      choices: () => [{ text: "回到荒漠公路", next: "intro_1" }]
+    },
+
+    backyard: {
+      stage: "旅館後院 // 月光與枯藤",
+      subLabel: "後院荒草",
+      img: "images/backyard.jpg",
+      onEnter: () => {
+        runState.visited.backyard = true;
+      },
+      text: `推開大廳後方那扇生鏽的鐵藝偏門，舞池的香檳與香水味瞬間被荒漠乾冷的夜氣吹散，連剛才的喧鬧都像是一場隔世的錯覺。
+這裡是一座早已荒廢的後院，乾涸的噴水池裡積滿了細沙與枯葉，幾株攀爬在石牆上的藤蔓在月光下投出交錯如網的影子。
+後院盡頭的鐵柵欄虛掩著，柵欄外是一條在沙地上若隱若現、彷彿海市蜃樓般浮在夜霧裡的砂礫小徑，遠處隱約傳來幾聲沙啞的木吉他滑音。`,
+      choices: () => [
+        { text: "穿過柵欄走向虛幻的十字路口", next: "crossroads" },
+        { text: "回到大廳", next: "intro_3" }
+      ]
+    },
+
+    crossroads: {
+      stage: "虛幻的十字路口 // 午夜風沙",
+      subLabel: "弦音與交易",
+      img: "images/crossroads.jpg",
+      onEnter: () => {
+        runState.robertSpoken = true;
+      },
+      text: () => {
+        if (runState.robertStance === "none") {
+          return `Robert 聽你說什麼都不想換，輕輕撥了一下空弦：「不換也好，免得夜深了還得算帳。」`;
+        }
+        if (runState.robertStance === "curious") {
+          return `Robert 抬起帽簷看著你，用玻璃瓶頸在琴弦上拖出一聲低沉滑音：「這條路沒有盡頭，只有你願不願意付出代價。」`;
+        }
+        return `順著後院外的沙礫小徑往前走沒幾步，夜霧在腳邊散開，四條荒涼的土路在月光下交錯成一個彷彿不屬於人世的虛幻十字路口，回頭望去，旅館的霓虹燈光像隔著一層水波般微微晃動。
+Robert 坐在路口石堆旁，深色寬邊禮帽壓住眉骨，舊西裝沾著沙塵，修長的手指正握著玻璃瓶頸滑過舊木吉他琴弦。他沒有立刻抬頭，只用沙啞的嗓音問了一句：
+「半夜走到這條岔路上的人，通常都不是迷路，而是心裡還缺著一把想走捷徑的鑰匙——你缺的是哪一樣？」`;
+      },
+      choices: () => {
+        if (!runState.robertStance) {
+          return [
+            { text: "說你什麼都不想換", next: "crossroads_none" },
+            { text: "問他這條路盡頭有什麼", next: "crossroads_curious" },
+            { text: "退回後院", next: "backyard" }
+          ];
+        }
+        if (runState.robertStance === "none") {
+          return [
+            { text: "轉身離開路口", next: "crossroads_walk_away" },
+            { text: "退回後院", next: "backyard" }
+          ];
+        }
+        return [
+          { text: "問 Robert 這裡的帳怎麼算", next: "crossroads_probe" },
+          { text: "與 Robert 交換條件", next: "end_crossroads_pact", scare: true },
+          { text: "不作任何交易，轉身離開", next: "crossroads_walk_away" },
+          { text: "退回後院", next: "backyard" }
+        ];
+      }
+    },
+
+    crossroads_none: {
+      stage: "虛幻的十字路口 // 兩手空空",
+      subLabel: "不欠不換",
+      img: "images/crossroads.jpg",
+      onEnter: () => {
+        runState.robertStance = "none";
+        runState.delusionSeen = true;
+      },
+      text: `你搖了搖頭，沒有伸手去碰那把舊吉他，也沒有答應任何交換。
+Robert 輕輕撥了一下空弦，嘴角浮現一絲幾不可察的淡笑：「嘴上說不想換的人不少，能轉身就走的才算真沒欠。」`,
+      choices: () => [{ text: "回到後院", next: "backyard" }]
+    },
+
+    crossroads_curious: {
+      stage: "虛幻的十字路口 // 弦上的代價",
+      subLabel: "冷風低語",
+      img: "images/crossroads.jpg",
+      onEnter: () => { runState.robertStance = "curious"; },
+      text: () => {
+        const freddieNote = runState.freddieSpoken
+          ? `\n宴會廳舞池裡那份燃燒到極致的華麗還在眼前，對照著這裡的冷風，這座旅館裡每一份耀眼背後都有一筆帳。`
+          : "";
+        return `Robert 抬起帽簷看著你，眼神平靜得像一口古井：「每個人走到十字路口，都想用點什麼換一把快一點的鑰匙——換才華、換清醒、換一條不用慢慢熬的捷徑。可你真換到手之後才會發現，這片荒野裡原本就沒有你要去的地方。」${freddieNote}`;
+      },
+      choices: () => [
+        { text: "問 Robert 這裡的帳怎麼算", next: "crossroads_probe" },
+        { text: "與 Robert 交換條件", next: "end_crossroads_pact", scare: true },
+        { text: "不作任何交易，轉身離開", next: "crossroads_walk_away" }
+      ]
+    },
+
+    crossroads_probe: {
+      stage: "虛幻的十字路口 // 弦上的代價",
+      subLabel: "冷風低語",
+      text: `Robert 沒有立刻回答，只是用玻璃瓶頸在琴弦上拖出一聲悠長而低沉的滑音，彷彿在替夜風伴奏，弦音散去後，四周只剩砂礫被風吹動的沙沙聲。
+「可這裡的帳從來不會白算，」他重新抬起帽簷，語氣平靜卻沒有半點妥協，「你借來的每一分力氣、每一眼看穿的門道，最後都會換一種方式連本帶利討回去。想走快路，就得先看清自己拿得出什麼。」`,
+      choices: () => [
+        { text: "伸手與 Robert 交換條件", next: "end_crossroads_pact", scare: true },
+        { text: "不作任何交易，轉身離開", next: "crossroads_walk_away" }
+      ]
+    },
+
+    crossroads_walk_away: {
+      stage: "虛幻的十字路口 // 兩手空空",
+      subLabel: "不欠不換",
+      onEnter: () => {
+        runState.delusionSeen = true;
+      },
+      text: `你搖了搖頭，沒有伸手去碰那把舊吉他，也沒有答應任何交換。
+Robert 輕輕撥了一下空弦，嘴角浮現一絲幾不可察的淡笑，沒有再多說什麼。
+不靠捷徑換取看透一切的本事，也不欠這座旅館任何籌碼，腳步輕了不少。`,
+      choices: () => [{ text: "回到後院", next: "backyard" }]
+    },
+
+    end_crossroads_pact: {
+      stage: "結局 // 十字路口的交換",
+      subLabel: "午夜結算",
+      onEnter: () => { recordEnding("crossroads_pact", true); },
+      text: `你伸出手，答應了十字路口的交換。
+木吉他的低音在夜風裡沉沉一震，你確實看清了四周許多原本看不見的細節，但腳步卻再也無法離開這片交錯的砂礫路。
+每當夜色深沉，你都會站在路口等著下一個想走捷徑的人，替這份古老的契約守夜——直到連你自己都忘了當初想換的是什麼。
+【達成結局：十字路口的交換】`,
+      choices: () => [{ text: "回到荒漠公路", next: "intro_1" }]
+    },
+
+    final_threshold: {
+      stage: "長廊盡頭 // 門檻",
+      subLabel: "不抓不抗",
+      img: "images/threshold.jpg",
+      onEnter: () => {
+        startSilentNirvanaWatch();
+      },
+      text: `你走到了長廊的最盡頭。夜班經理靜靜站在陰影與微光的交界處，語氣平靜得像在核對最後一筆早已結清的帳目。
+「你已經看過這裡的酒、這裡的歌、這裡的鏡子與藥瓶，也看過那些不肯散場的人了。」他低聲說，「現在，最後這一步交給你——其實選不選，都沒有什麼差別。」
+四個念頭在眼前浮現，每一個都像是一把看似能解決一切的鑰匙，也像是一隻正等著你伸手去抓的鉤子。
+<span class="subtle-whisper" id="hushWhisper">四周的音樂與人聲漸漸退遠，長廊裡只剩下極為微弱的風聲。</span>`,
+      choices: () => [
+        { text: "奪回自由", next: "end_trap_freedom" },
+        { text: "摧毀飯店", next: "end_trap_destroy" },
+        { text: "接受永生", next: "end_trap_immortal" },
+        { text: "尋求超脫", next: "end_trap_nirvana" }
+      ]
+    },
+
+    end_trap_freedom: {
+      stage: "結局 // 奪回自由的長廊",
+      subLabel: "長廊重現",
+      onEnter: () => { recordEnding("trap_freedom", false); },
+      text: `你猛地伸手抓住「奪回自由」，轉身衝向自以為存在的出口。
+然而只要心裡還有「我要逃出去」的急切，門外就永遠只會接回同一條走廊。你撞開一扇又一扇門，門後全都是舉著蠟燭的女子與無止盡的霓虹長廊。
+【達成結局：奪回自由的長廊】`,
+      choices: () => [{ text: "回到荒漠公路", next: "intro_1" }]
+    },
+
+    end_trap_destroy: {
+      stage: "結局 // 摧毀飯店的餘燼",
+      subLabel: "廢墟看守",
+      onEnter: () => { recordEnding("trap_destroy", true); },
+      text: `你選擇了「摧毀飯店」，試圖用烈火與毀滅終結這座吞噬無數靈魂的魔窟。
+大火燒塌了梁柱，卻燒不毀留在心底的念頭。當濃煙散去，你發現自己披上了深色制服，站在焦黑的門框邊對下一位迷途旅人低語：「放鬆點，我們只管接收客人……」
+【達成結局：摧毀飯店的餘燼】`,
+      choices: () => [{ text: "回到荒漠公路", next: "intro_1" }]
+    },
+
+    end_trap_immortal: {
+      stage: "結局 // 接受永生的鏡室",
+      subLabel: "鏡廳標本",
+      onEnter: () => { recordEnding("trap_immortal", true); },
+      text: `你伸手握住了「接受永生」。
+時間在這一刻為你徹底靜止——你不會衰老、不會病痛、也不會再被趕出這座華麗的宮殿。代價是你從此成了一尊立在鏡廳中央、連一滴眼淚都流不出來的永恆雕像。
+【達成結局：接受永生的鏡室】`,
+      choices: () => [{ text: "回到荒漠公路", next: "intro_1" }]
+    },
+
+    end_trap_nirvana: {
+      stage: "結局 // 尋求超脫的妄念",
+      subLabel: "鐘聲再起",
+      onEnter: () => { recordEnding("trap_nirvana", false); },
+      text: `你按下了「尋求超脫」。
+夜班經理露出一絲幾不可察的微笑：「連『超脫』都要伸手去抓，手裡握著的依然是抓緊不放的力氣。」遠處的教堂鐘聲再次低沉敲響，黑暗重新合攏。
+【達成結局：尋求超脫的妄念】`,
+      choices: () => [{ text: "回到荒漠公路", next: "intro_1" }]
+    },
+
+    end_true_nirvana: {
+      stage: "TRUE END // 無為破曉",
+      subLabel: "晨光初現",
+      img: "images/nirvana.jpg",
+      onEnter: () => {
+        records.endings.true_nirvana = true;
+        writeRecords();
+      },
+      text: `你沒有按下任何一個按鈕。
+隨著時間過去，那四個念頭在寂靜裡漸漸退色、變淡，不再拉扯你的手指。
+<span class="zen-note">不奪、不毀、不求、不逃。沒有要抓緊的東西，也沒有要對抗的牆——這座旅館原本就只是你心裡的影子。</span>
+畫面上的霓虹、鏡面、香檳與長廊悄然化作清晨荒漠的第一縷薄霧。你站在無聲的晨風裡，陽光正從沙丘後方緩緩升起——這一次，收音機裡沒有前奏，身後也沒有大門，連風都沒有留下腳印。
+【達成真結局：無為破曉】`,
+      choices: () => [{ text: "再次走上夜色公路", next: "intro_1" }]
+    }
+  };
+
+  function startSilentNirvanaWatch() {
+    clearStillnessTimers();
+
+    hushTimeout = setTimeout(() => {
+      document.body.classList.add("still-hush");
+      const choicesBox = document.getElementById("choicesBox");
+      if (choicesBox) {
+        choicesBox.classList.add("tempt-fading");
+      }
+      const whisperEl = document.getElementById("hushWhisper");
+      if (whisperEl) {
+        whisperEl.textContent = "那些選項正漸漸退色，彷彿離你越來越遠……";
+      }
+    }, 3200);
+
+    releaseOptionTimeout = setTimeout(() => {
+      const whisperEl = document.getElementById("hushWhisper");
+      if (whisperEl) {
+        whisperEl.textContent = "聲音徹底靜了下來，只剩晨風掠過荒漠的微響。";
+      }
+      const choicesBox = document.getElementById("choicesBox");
+      if (choicesBox && !choicesBox.querySelector(".release-silent-btn")) {
+        const releaseBtn = document.createElement("button");
+        releaseBtn.className = "choice-btn release-silent-btn";
+        releaseBtn.style.opacity = "0.85";
+        releaseBtn.textContent = "鬆開雙手，什麼都不抓";
+        releaseBtn.onclick = () => {
+          clearStillnessTimers();
+          renderScene("end_true_nirvana");
+        };
+        choicesBox.appendChild(releaseBtn);
+      }
+    }, 7000);
+
+    stillnessTimeout = setTimeout(() => {
+      clearStillnessTimers();
+      renderScene("end_true_nirvana");
+    }, NIRVANA_WAIT_MS);
+  }
+
+  function advanceReveal() {
+    unlockAmbienceOnFirstGesture();
+    if (!isRevealing) return;
+    const lines = Array.from(document.querySelectorAll("#storyBox .story-line"));
+    const nextHidden = lines.find(el => !el.classList.contains("visible"));
+    if (nextHidden) {
+      nextHidden.classList.add("visible");
+      const remaining = lines.filter(el => !el.classList.contains("visible"));
+      if (remaining.length === 0) {
+        clearLineTimers();
+        document.getElementById("choicesBox").classList.add("visible");
+        document.getElementById("skipHint").textContent = "";
+      }
+    } else {
+      clearLineTimers();
+      document.getElementById("choicesBox").classList.add("visible");
+      document.getElementById("skipHint").textContent = "";
+    }
+  }
+
+  function renderScene(sceneId) {
+    clearLineTimers();
+    clearStillnessTimers();
+    clearIndulgeVisual();
+    clearMicroEvents();
+    pausedInThreshold = false;
+
+    const scene = scenes[sceneId];
+    if (!scene) return;
+
+    currentSceneId = sceneId;
+    if (scene.onEnter) scene.onEnter();
+    if (scene.scare) triggerDreadEffect();
+
+    updateRoomAmbience(sceneId);
+
+    const textContent = typeof scene.text === "function" ? scene.text() : scene.text;
+
+    updateMindUI();
+    applyScenePhoto(scene);
+    document.getElementById("stageLabel").textContent = scene.stage;
+    document.getElementById("statusSubLabel").textContent = scene.subLabel || "";
+
+    const storyBox = document.getElementById("storyBox");
+    const choicesBox = document.getElementById("choicesBox");
+    const skipHint = document.getElementById("skipHint");
+
+    storyBox.innerHTML = "";
+    choicesBox.innerHTML = "";
+    choicesBox.classList.remove("visible");
+
+    const hasLingerChoice = scene.choices().some(c => c.linger);
+
+    scene.choices().forEach(choice => {
+      const btn = document.createElement("button");
+      btn.className = "choice-btn";
+      btn.textContent = choice.text;
+      btn.onclick = () => {
+        unlockAmbienceOnFirstGesture();
+        clearLineTimers();
+        clearStillnessTimers();
+        clearIndulgeVisual();
+        renderScene(choice.next);
+      };
+      choicesBox.appendChild(btn);
+    });
+
+    const lines = textContent.split("\n").map(l => l.trim()).filter(l => l.length > 0);
+    isRevealing = true;
+    skipHint.textContent = lines.length > 1 ? "點擊文字可加快顯示" : "";
+
+    lines.forEach((lineHtml, idx) => {
+      const p = document.createElement("div");
+      p.className = "story-line";
+      p.innerHTML = lineHtml;
+      storyBox.appendChild(p);
+
+      const timer = setTimeout(() => {
+        p.classList.add("visible");
+        if (idx === lines.length - 1) {
+          isRevealing = false;
+          choicesBox.classList.add("visible");
+          skipHint.textContent = "";
+          if (hasLingerChoice) {
+            choicesBox.classList.add("indulge-pull");
+          }
+        }
+      }, idx * LINE_INTERVAL_MS + 50);
+
+      lineTimers.push(timer);
+    });
+
+    maybeTriggerMicroEvent(sceneId);
+  }
+
+  function openEndings() {
+    unlockAmbienceOnFirstGesture();
+    if (currentSceneId === "final_threshold" && (stillnessTimeout || releaseOptionTimeout)) {
+      pausedInThreshold = true;
+      clearStillnessTimers();
+    }
+
+    const e = records.endings;
+    const unlockedCount = ENDING_DEFS.filter(item => Boolean(e[item.key])).length;
+    document.getElementById("endingSummary").textContent =
+      `已解鎖 ${unlockedCount} / ${ENDING_DEFS.length} 個結局`;
+
+    const groups = ["結局", "偽結局", "執念結局", "真結局"];
+    const htmlParts = [];
+
+    groups.forEach(groupName => {
+      const items = ENDING_DEFS.filter(item => item.group === groupName);
+      if (!items.length) return;
+      htmlParts.push(`<div class="ending-group-title">${groupName}</div>`);
+      items.forEach(item => {
+        const isDone = Boolean(e[item.key]);
+        htmlParts.push(`
+          <div class="ending-item">
+            <span>${item.title}</span>
+            <span class="${isDone ? 'unlocked' : 'locked'}">${isDone ? '已解鎖' : '未達成'}</span>
+          </div>
+        `);
+      });
+    });
+
+    document.getElementById("endingList").innerHTML = htmlParts.join("");
+    document.getElementById("endingModal").classList.add("open");
+  }
+
+  function closeEndings() {
+    document.getElementById("endingModal").classList.remove("open");
+    if (pausedInThreshold && currentSceneId === "final_threshold") {
+      pausedInThreshold = false;
+      startSilentNirvanaWatch();
+    }
+  }
+
+  document.addEventListener("pointerdown", unlockAmbienceOnFirstGesture, { once: true });
+  document.addEventListener("keydown", unlockAmbienceOnFirstGesture, { once: true });
+
+  loadRecords();
+  renderScene("intro_1");
+</script>
+</body>
+</html>
